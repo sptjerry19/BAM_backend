@@ -1,3 +1,9 @@
 # Chromium for carousel rendering. Version range, not a pin: the browser build is
 # downloaded by `playwright install` and must match the library.
 playwright>=1.49,<2
+
+# Video: speech to text on the CPU, and Vietnamese voice-over (Microsoft online voices).
+faster-whisper>=1.1,<2
+# PyAV 17+ removed an argument faster-whisper 1.2.1 passes, so transcription fails with it
+av>=11,<17
+edge-tts>=7,<8

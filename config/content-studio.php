@@ -243,6 +243,79 @@ return [
         'timeout_seconds' => 300,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Source videos ("reup" store, phase 3)
+    |--------------------------------------------------------------------------
+    | Only two ways in: a file the rights holder gave us (content:ingest-video), or a
+    | public https link that serves the video file itself. Platform pages are never
+    | scraped: there is no permitted download method for them here. Nothing from this
+    | store is published without rights evidence (RightsGate).
+    */
+    'reup' => [
+        'max_bytes' => (int) env('CONTENT_REUP_MAX_BYTES', 500 * 1024 * 1024),
+        'max_duration_seconds' => 600,
+        'sources_per_run' => (int) env('CONTENT_REUP_SOURCES_PER_RUN', 3),
+        // files of sources that never got publishing rights are deleted after this; metadata stays
+        'retention_days' => (int) env('CONTENT_REUP_RETENTION_DAYS', 30),
+        'download_timeout_seconds' => 600,
+        // the channel promotes products, so a licence that excludes commercial use is not enough
+        'require_commercial' => (bool) env('CONTENT_REUP_REQUIRE_COMMERCIAL', true),
+        // pages of these platforms are recorded as download_blocked without being fetched
+        'platform_hosts' => ['tiktok.com', 'douyin.com', 'youtube.com', 'youtu.be', 'bilibili.com', 'facebook.com', 'instagram.com'],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Video production (queue content-media; translation runs on queue content)
+    |--------------------------------------------------------------------------
+    */
+    'video' => [
+        'ffmpeg' => env('CONTENT_FFMPEG', 'ffmpeg'),
+        'ffprobe' => env('CONTENT_FFPROBE', 'ffprobe'),
+        'python' => env('CONTENT_MEDIA_PYTHON', 'python3'),
+        'width' => 1080,
+        'height' => 1920,
+        'fps' => 30,
+        'threads' => (int) env('CONTENT_FFMPEG_THREADS', 4),
+        'max_clip_seconds' => (int) env('CONTENT_VIDEO_MAX_CLIP_SECONDS', 180),
+        'render_timeout_seconds' => 1500,
+        // volume of the source's own audio under the voice-over, when the licence covers it
+        'original_audio_volume' => 0.15,
+        'whisper' => [
+            'script' => base_path('content-media/transcribe.py'),
+            // benchmark on the laptop before raising this (content:benchmark-video)
+            'model' => env('CONTENT_WHISPER_MODEL', 'small'),
+            'compute_type' => env('CONTENT_WHISPER_COMPUTE', 'int8'),
+            'timeout_seconds' => 1500,
+            // above this "probably not speech" score a segment is dropped
+            'max_no_speech_prob' => 0.6,
+            // below this average log probability the transcript is flagged for review
+            'min_avg_logprob' => -1.0,
+        ],
+        'tts' => [
+            'script' => base_path('content-media/tts.py'),
+            // edge-tts (Microsoft online voices): chosen by the channel owner on 26/11/2026
+            'voice' => env('CONTENT_TTS_VOICE', 'vi-VN-HoaiMyNeural'),
+            // a line is sped up at most this much to fit its slot; beyond that it is flagged
+            'max_speedup' => 1.25,
+            'timeout_seconds' => 600,
+        ],
+        'subtitle' => [
+            'font' => 'Be Vietnam Pro',
+            'font_dir' => resource_path('fonts'),
+            'size' => 62,
+            // keep clear of TikTok's own buttons and caption area
+            'margin_side' => 110,
+            'margin_bottom' => 440,
+            'chars_per_line' => 28,
+            'max_lines' => 2,
+        ],
+        'script_limits' => ['segments_max' => 120, 'segment_chars_max' => 220],
+        // one OpenAI request for a whole script; three tries must fit in TranslateVideo's timeout
+        'script_timeout_seconds' => 150,
+    ],
+
     'storage' => [
         // Where generated slides / manifests / export packages are written.
         // `?:` so an empty CONTENT_STORAGE_DISK= falls back instead of naming a disk called ""

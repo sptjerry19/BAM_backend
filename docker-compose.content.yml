@@ -18,8 +18,9 @@
 # Independent of docker-compose.social*.yml: nothing in those files is modified.
 #
 # Services: content-scheduler, content-queue (always), content-media (optional).
-# `content-media` (Python + Chromium, ~3GB image) is only needed for CONTENT_RENDER_DRIVER=playwright.
-# The default driver `gd` renders inside content-queue and needs no extra container.
+# `content-media` (Python, Chromium, Whisper; a large image) is needed for VIDEO (download,
+# transcription, voice-over, render) and for CONTENT_RENDER_DRIVER=playwright.
+# Carousels with the default driver `gd` render inside content-queue and need no extra container.
 x-content: &content
   build:
     context: .
@@ -68,7 +69,9 @@ services:
 
   content-queue:
     <<: *content
-    # --timeout must stay well below redis retry_after (660s).
+    # the longest job here (TranslateVideo) may run 540s; give it time to finish on shutdown
+    stop_grace_period: 550s
+    # --timeout must stay well below redis retry_after (660s). A job's own $timeout overrides it.
     command: ["php", "artisan", "queue:work", "redis", "--queue=content", "--sleep=3",
               "--tries=3", "--timeout=180", "--max-time=3600"]
     healthcheck:
@@ -77,9 +80,10 @@ services:
       timeout: 3s
       retries: 3
 
-  # OPTIONAL. Start it only together with CONTENT_RENDER_DRIVER=playwright in .env:
+  # OPTIONAL. Needed for video posts and source downloads:
   #   ... up -d --build --no-deps --no-recreate content-media
-  # (the dispatching side reads the same .env, so carousel jobs then go to the media queue).
+  # Carousel jobs come here only when .env also sets CONTENT_RENDER_DRIVER=playwright.
+  # Benchmark the laptop first: php artisan content:benchmark-video --file=<video>
   content-media:
     <<: *content
     build:
@@ -88,12 +92,14 @@ services:
     environment:
       <<: *content-env
       CONTENT_RENDER_DRIVER: playwright
+      # Whisper models are downloaded once and kept on the shared volume
+      HF_HOME: /var/www/html/storage/app/whisper-models
     # --timeout < REDIS_MEDIA_QUEUE_RETRY_AFTER (2000s), otherwise Redis hands the job to a second worker
     command: ["php", "artisan", "queue:work", "redis-media", "--queue=content-media", "--sleep=3",
-              "--tries=3", "--timeout=900", "--max-time=7200"]
-    stop_grace_period: 930s
+              "--tries=3", "--timeout=1800", "--max-time=7200"]
+    stop_grace_period: 1830s
     cpus: "${CONTENT_MEDIA_CPUS:-4}"
-    mem_limit: ${CONTENT_MEDIA_MEM:-4g}
+    mem_limit: ${CONTENT_MEDIA_MEM:-6g}
     shm_size: 1g          # Chromium needs a real /dev/shm
     healthcheck:
       test: ["CMD-SHELL", "pgrep -f '^php artisan queue:work' >/dev/null"]

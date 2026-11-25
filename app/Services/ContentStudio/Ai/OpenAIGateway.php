@@ -86,7 +86,7 @@ final class OpenAIGateway implements AiClient
             'store' => false,
             'instructions' => $request->instructions,
             'input' => $input,
-            'max_output_tokens' => (int) config('content-studio.ai.max_output_tokens'),
+            'max_output_tokens' => $request->maxOutputTokens ?? (int) config('content-studio.ai.max_output_tokens'),
             'text' => ['format' => [
                 'type' => 'json_schema',
                 'name' => $request->schemaName,
@@ -99,7 +99,7 @@ final class OpenAIGateway implements AiClient
             $response = Http::withToken($key)
                 ->acceptJson()
                 ->connectTimeout(10)
-                ->timeout((int) config('content-studio.ai.timeout_seconds'))
+                ->timeout($request->timeoutSeconds ?? (int) config('content-studio.ai.timeout_seconds'))
                 ->post(rtrim((string) config('services.openai.base_url'), '/').'/responses', $payload);
         } catch (ConnectionException $e) {
             throw AiException::transient('Network error talking to OpenAI: '.$this->events->scrub($e->getMessage()));

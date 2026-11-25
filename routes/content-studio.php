@@ -29,11 +29,15 @@ Route::middleware(['auth:api', 'admin'])->prefix('admin/content-studio')->group(
     // review screen and the decisions a person can take; none of them posts anything
     Route::get('contents/{item}/review', [ReviewController::class, 'show'])->whereNumber('item');
     Route::get('contents/{item}/slides/{index}', [ReviewController::class, 'slide'])->whereNumber(['item', 'index']);
+    Route::get('contents/{item}/video', [ReviewController::class, 'video'])->whereNumber('item');
     Route::post('contents/{item}/approve', [ReviewController::class, 'approve'])->whereNumber('item');
     Route::post('contents/{item}/retry', [ReviewController::class, 'retry'])->whereNumber('item');
     Route::post('contents/{item}/cancel', [ReviewController::class, 'cancel'])->whereNumber('item');
 
     Route::get('sources', [SourceController::class, 'index']);
+    Route::post('sources', [SourceController::class, 'store']);
+    // the only way rights change: by an admin, with evidence, audited
+    Route::patch('sources/{source}/rights', [SourceController::class, 'rights'])->whereNumber('source');
 
     Route::get('pipeline-runs', [PipelineRunController::class, 'index']);
     Route::get('pipeline-runs/{run}', [PipelineRunController::class, 'show'])->whereUuid('run');

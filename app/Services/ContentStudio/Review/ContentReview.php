@@ -11,7 +11,7 @@ use App\Services\ContentStudio\Pipeline\ContentPipelineStarter;
 use App\Services\ContentStudio\Publishers\ManualExportPublisher;
 use App\Services\ContentStudio\Quality\QualityGate;
 use App\Services\ContentStudio\Quality\QualityReport;
-use App\Services\ContentStudio\Render\CarouselProducer;
+use App\Services\ContentStudio\Render\RenderOutputs;
 use App\Services\ContentStudio\State\ContentStateMachine;
 use App\Services\ContentStudio\State\StaleContentItem;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +26,7 @@ final class ContentReview
 {
     public function __construct(
         private readonly QualityGate $gate,
-        private readonly CarouselProducer $producer,
+        private readonly RenderOutputs $renders,
         private readonly ContentStateMachine $states,
         private readonly ManualExportPublisher $exporter,
         private readonly ContentPipelineStarter $starter,
@@ -46,7 +46,8 @@ final class ContentReview
         if (! empty($item->brief_json['mock'])) {
             throw new ReviewException(ReviewException::MOCK, 'This item was produced by the MOCK AI client. Placeholder content is never approvable.');
         }
-        if ($this->producer->readManifest($item, $this->producer->currentVersion($item)) === null) {
+        $producer = $this->renders->for($item);
+        if ($producer->readManifest($item, $producer->currentVersion($item)) === null) {
             throw new ReviewException(ReviewException::NO_RENDER, 'The item has no complete render. Run content:render first.');
         }
 

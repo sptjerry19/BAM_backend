@@ -21,6 +21,9 @@ final class MockAiClient implements AiClient
     public function generateStructured(AiRequest $request): AiResult
     {
         $in = $request->input;
+        if ($request->purpose === 'video_script') {
+            return new AiResult($this->videoScript($in), 'mock', null, 0, 0, 0.0, true);
+        }
         $items = [];
         $skipped = [];
 
@@ -39,6 +42,24 @@ final class MockAiClient implements AiClient
         }
 
         return new AiResult(['date' => (string) ($in['date'] ?? ''), 'items' => $items, 'skipped_slots' => $skipped], 'mock', null, 0, 0, 0.0, true);
+    }
+
+    /** Placeholder narration: it translates nothing and says so. @param array<string, mixed> $in @return array<string, mixed> */
+    private function videoScript(array $in): array
+    {
+        $commentary = ($in['mode'] ?? '') === 'commentary';
+
+        return [
+            'title' => '[MOCK] Video kỹ thuật cầu lông',
+            'hook' => 'Xem kỹ bước di chuyển trong pha cầu này',
+            'caption' => 'Một pha cầu để tập quan sát bước chân và thời điểm chạm cầu.',
+            'hashtags' => ['#kythuatcaulong', '#caulong', '#jerrybadminton'],
+            'segments' => array_map(fn (array $s) => [
+                'id' => (int) $s['id'],
+                'text' => $commentary ? (string) $s['text'] : 'Đoạn thử số '.($s['id'] + 1).', chưa được dịch.',
+            ], array_values((array) ($in['segments'] ?? []))),
+            'review_reason' => self::REVIEW_REASON,
+        ];
     }
 
     /** @param array<string, mixed> $in @return array<string, mixed>|null */

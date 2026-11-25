@@ -17,5 +17,8 @@ final class AiRequest
         public readonly array $schema,
         public readonly ?string $promptVersion = null,
         public readonly ?int $contentItemId = null,
+        /** null = the configured defaults */
+        public readonly ?int $maxOutputTokens = null,
+        public readonly ?int $timeoutSeconds = null,
     ) {}
 }

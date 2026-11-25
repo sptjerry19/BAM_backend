@@ -7,7 +7,8 @@ use App\Models\ContentStudio\ContentAsset;
 use App\Models\ContentStudio\ContentItem;
 use App\Services\ContentStudio\Ops\ContentEventLogger;
 use App\Services\ContentStudio\Quality\QualityGate;
-use App\Services\ContentStudio\Render\CarouselProducer;
+use App\Services\ContentStudio\Render\RenderOutputs;
+use App\Services\ContentStudio\Rights\RightsGate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -17,14 +18,15 @@ use RuntimeException;
  * TikTok Direct Post needs an audited app). It posts NOTHING. It writes a package a
  * person can upload in a couple of minutes:
  *
- *   exports/{plan_date}/{id}-{slug}/  01.png ... caption.txt  qa.json  report.json
+ *   exports/{plan_date}/{id}-{slug}/  01.png ... (or video.mp4)  caption.txt  qa.json  report.json
  *
  * and says plainly that nothing is scheduled. The item stays `ready`.
  */
 final class ManualExportPublisher
 {
     public function __construct(
-        private readonly CarouselProducer $producer,
+        private readonly RenderOutputs $renders,
+        private readonly RightsGate $rights,
         private readonly QualityGate $gate,
         private readonly ContentEventLogger $events,
     ) {}
@@ -46,20 +48,40 @@ final class ManualExportPublisher
         if ($item->status !== ContentStatus::Ready) {
             throw new RuntimeException("Only a ready item can be exported (item {$item->id} is {$item->status->value}).");
         }
-        $version = $this->producer->currentVersion($item);
-        $manifest = $this->producer->readManifest($item, $version);
+        $producer = $this->renders->for($item);
+        $version = $producer->currentVersion($item);
+        $manifest = $producer->readManifest($item, $version);
         if ($manifest === null) {
             throw new RuntimeException("Item {$item->id} has no complete render to export.");
         }
+        // a permission may have expired since the item became ready
+        foreach ($item->sources()->wherePivot('usage', 'asset')->get() as $source) {
+            $problems = $this->rights->problems($source);
+            if (($audio = $this->rights->audioProblem($source, $manifest)) !== null) {
+                $problems[] = $audio;
+            }
+            if ($problems !== []) {
+                throw new RuntimeException("Item {$item->id} may not be exported, source {$source->id}: ".implode('; ', $problems));
+            }
+        }
 
-        $storage = Storage::disk($this->producer->disk());
+        $storage = Storage::disk($producer->disk());
         $dir = $this->directory($item);
         $files = [];
 
-        foreach ($manifest['slides'] as $slide) {
-            $target = sprintf('%s/%02d.png', $dir, $slide['index']);
-            $storage->put($target, (string) $storage->get($slide['path']));
+        if ($item->content_type === RenderOutputs::VIDEO) {
+            $target = "{$dir}/video.mp4";
+            $storage->delete($target);
+            if (! $storage->copy($manifest['video']['path'], $target)) {
+                throw new RuntimeException("The video of item {$item->id} could not be copied into the package.");
+            }
             $files[] = $target;
+        } else {
+            foreach ($manifest['slides'] as $slide) {
+                $target = sprintf('%s/%02d.png', $dir, $slide['index']);
+                $storage->put($target, (string) $storage->get($slide['path']));
+                $files[] = $target;
+            }
         }
 
         $caption = $this->gate->finalCaption($item);
@@ -75,7 +97,7 @@ final class ManualExportPublisher
 
         ContentAsset::updateOrCreate(
             ['content_item_id' => $item->id, 'kind' => 'export_package', 'path' => "{$dir}/report.json"],
-            ['storage_disk' => $this->producer->disk(), 'mime' => 'application/json', 'license_state' => 'original'],
+            ['storage_disk' => $producer->disk(), 'mime' => 'application/json', 'license_state' => 'original'],
         );
         $this->events->log('content.exported', 'content_item', $item->id, ['directory' => $dir, 'files' => count($files), 'qa' => $qa['verdict']]);
 
@@ -94,11 +116,13 @@ final class ManualExportPublisher
     private function report(ContentItem $item, array $manifest, array $files, string $caption, array $qa): array
     {
         $sources = $item->sources()->get();
+        $video = $item->content_type === RenderOutputs::VIDEO;
+        $footage = $video ? $sources->first(fn ($s) => $s->pivot->usage === 'asset') : null;
 
         return [
             'id' => 'content-item-'.$item->id,
             'bucket' => 'schedule',
-            'media_type' => 'carousel',
+            'media_type' => $video ? 'video' : 'carousel',
             // A proposal, not a schedule: no publisher is connected to this package.
             'publish_at' => null,
             'publish_time_reason' => 'Manual package: nothing has been scheduled. Upload it yourself or connect a publisher.',
@@ -110,7 +134,7 @@ final class ManualExportPublisher
                 'caption' => $caption,
             ],
             'src' => [
-                'media_paths' => array_values(array_filter($files, fn ($f) => str_ends_with($f, '.png'))),
+                'media_paths' => array_values(array_filter($files, fn ($f) => str_ends_with($f, '.png') || str_ends_with($f, '.mp4'))),
                 'source_urls' => $sources->pluck('canonical_url')->all(),
                 'related_source_ids' => $sources->pluck('id')->all(),
                 // manufacturer pages the racket specs were read from: check them before posting
@@ -119,13 +143,17 @@ final class ManualExportPublisher
             ],
             'trend_classification' => $item->brief_json['demand_basis'] ?? 'hypothesis',
             'trend_evidence' => null,
-            'rights_status' => 'owned',
-            'rights_note' => 'Slides are drawn by us from our own text; no third-party image, video or music is used.',
+            'rights_status' => $footage === null ? 'owned' : $footage->rights_status->value,
+            'rights_note' => $footage === null
+                ? 'Slides are drawn by us from our own text; no third-party image, video or music is used.'
+                : "Footage from source {$footage->id}; permission: ".($footage->license_evidence_json['evidence'] ?? 'see the source record'),
+            'rights_evidence' => $footage?->license_evidence_json,
             'qa_status' => $qa['verdict'],
             'schedule_status' => 'awaiting_manual_scheduling',
             'audio' => [
-                'current_asset_audio' => 'none',
-                'listening_status' => 'not_applicable',
+                'current_asset_audio' => $video ? 'voice_over'.(($manifest['original_audio'] ?? false) ? '+original' : '') : 'none',
+                'voice' => $manifest['voice'] ?? null,
+                'listening_status' => $video ? 'not_done' : 'not_applicable',
                 'research_status' => 'not_done',
                 'selected_track' => null,
                 'implementation_status' => 'pending_platform_attachment',

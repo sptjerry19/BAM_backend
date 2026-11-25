@@ -12,7 +12,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Content Studio media tools (tests swap in fakes)
+        $this->app->bind(\App\Services\ContentStudio\Contracts\Transcriber::class, \App\Services\ContentStudio\Video\WhisperTranscriber::class);
+        $this->app->bind(\App\Services\ContentStudio\Contracts\SpeechSynthesizer::class, \App\Services\ContentStudio\Video\EdgeSpeechSynthesizer::class);
     }
 
     /**

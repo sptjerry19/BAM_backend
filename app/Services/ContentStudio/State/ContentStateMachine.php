@@ -20,6 +20,8 @@ final class ContentStateMachine
         ContentStatus::Producing, ContentStatus::QualityCheck, ContentStatus::Ready,
     ];
 
+    private const REASON_MAX = 255;
+
     public function __construct(private readonly ContentEventLogger $events) {}
 
     /**
@@ -63,6 +65,9 @@ final class ContentStateMachine
         if ($to->requiresReason() && blank($reason)) {
             throw InvalidContentTransition::reasonRequired($to);
         }
+
+        // blocked_reason is a VARCHAR(255): strict MySQL rejects the whole update for a longer text
+        $reason = $reason === null ? null : mb_substr($reason, 0, self::REASON_MAX);
 
         $updated = ContentItem::query()
             ->whereKey($item->getKey())

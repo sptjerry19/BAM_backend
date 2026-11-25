@@ -9,7 +9,7 @@ use App\Models\ContentStudio\ContentItem;
 use App\Services\ContentStudio\Ops\AutomationGate;
 use App\Services\ContentStudio\Quality\QualityGate;
 use App\Services\ContentStudio\Quality\QualityReport;
-use App\Services\ContentStudio\Render\CarouselProducer;
+use App\Services\ContentStudio\Render\RenderOutputs;
 use App\Services\ContentStudio\Review\ContentReview;
 use App\Services\ContentStudio\Review\ReviewException;
 use App\Services\ContentStudio\State\InvalidContentTransition;
@@ -30,14 +30,16 @@ class ReviewController extends Controller
     public function __construct(
         private readonly ContentReview $review,
         private readonly QualityGate $gate,
-        private readonly CarouselProducer $producer,
+        private readonly RenderOutputs $renders,
     ) {}
 
     public function show(ContentItem $item): JsonResponse
     {
         $report = $this->gate->evaluate($item);
-        $version = $this->producer->currentVersion($item);
-        $manifest = $this->producer->readManifest($item, $version);
+        $producer = $this->renders->for($item);
+        $version = $producer->currentVersion($item);
+        $manifest = $producer->readManifest($item, $version);
+        $video = $item->content_type === RenderOutputs::VIDEO;
         $products = $item->products()->get();
 
         return ApiResponse::success([
@@ -56,9 +58,14 @@ class ReviewController extends Controller
                 'review_reason' => $item->brief_json['review_reason'] ?? null,
             ],
             'slides' => array_values((array) ($item->script_json['slides'] ?? [])),
+            // video only: the narration with its times
+            'segments' => array_values((array) ($item->script_json['segments'] ?? [])),
             'render' => [
+                'type' => $video ? 'video' : 'carousel',
                 'version' => $version,
-                'images' => $manifest === null ? [] : array_column($manifest['slides'], 'index'),
+                'images' => $manifest === null || $video ? [] : array_column($manifest['slides'], 'index'),
+                'video' => $video && $manifest !== null,
+                'duration' => $video ? ($manifest['video']['duration'] ?? null) : null,
             ],
             'qa' => $report->toArray(),
             'sources' => $item->sources()->get()->map(fn ($s) => [
@@ -80,14 +87,35 @@ class ReviewController extends Controller
     /** One rendered slide as PNG. The path comes from the manifest, never from the request. */
     public function slide(ContentItem $item, int $index): Response
     {
-        $manifest = $this->producer->readManifest($item, $this->producer->currentVersion($item));
+        $producer = $this->renders->for($item);
+        $manifest = $producer->readManifest($item, $producer->currentVersion($item));
         $slide = collect($manifest['slides'] ?? [])->firstWhere('index', $index);
         if ($slide === null) {
             return ApiResponse::error('No such rendered slide.', 404);
         }
 
-        return response((string) Storage::disk($this->producer->disk())->get($slide['path']), 200, [
+        return response((string) Storage::disk($producer->disk())->get($slide['path']), 200, [
             'Content-Type' => 'image/png',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    /** The rendered video of the current version, streamed so a long file never sits in memory. */
+    public function video(ContentItem $item): Response
+    {
+        $producer = $this->renders->for($item);
+        $manifest = $producer->readManifest($item, $producer->currentVersion($item));
+        if ($manifest === null || empty($manifest['video']['path'])) {
+            return ApiResponse::error('No rendered video.', 404);
+        }
+
+        return response()->stream(function () use ($producer, $manifest) {
+            $stream = Storage::disk($producer->disk())->readStream($manifest['video']['path']);
+            fpassthru($stream);
+            fclose($stream);
+        }, 200, [
+            'Content-Type' => 'video/mp4',
+            'Content-Length' => (string) $manifest['video']['bytes'],
             'Cache-Control' => 'private, no-store',
         ]);
     }
@@ -102,7 +130,7 @@ class ReviewController extends Controller
             'reason' => ['nullable', 'string', 'max:500'],
         ]);
 
-        if ((int) $data['lock_version'] !== $item->lock_version || (int) $data['render_version'] !== $this->producer->currentVersion($item)) {
+        if ((int) $data['lock_version'] !== $item->lock_version || (int) $data['render_version'] !== $this->renders->for($item)->currentVersion($item)) {
             return $this->changed();
         }
 
