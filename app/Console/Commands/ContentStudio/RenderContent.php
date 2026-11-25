@@ -21,6 +21,12 @@ class RenderContent extends Command
             return self::FAILURE;
         }
 
+        if ($item->content_type !== 'carousel') {
+            $this->error('content:render draws carousels. A video is rendered by its pipeline (content:retry for a failed item).');
+
+            return self::FAILURE;
+        }
+
         try {
             $result = $producer->produce($item, (bool) $this->option('force'));
         } catch (RenderException $e) {

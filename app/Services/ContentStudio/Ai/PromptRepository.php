@@ -41,6 +41,19 @@ final class PromptRepository
         ];
     }
 
+    /** @return array{instructions: string, version: string, schema: array<string, mixed>} */
+    public function videoScript(): array
+    {
+        $instructions = $this->read('resources/ai/prompts/video-script.md');
+        $schemaJson = $this->read('resources/ai/schemas/video-script.schema.json');
+
+        return [
+            'instructions' => $instructions,
+            'version' => 'video-'.substr(hash('sha256', $instructions.$schemaJson), 0, 12),
+            'schema' => json_decode($schemaJson, true, 512, JSON_THROW_ON_ERROR),
+        ];
+    }
+
     private function read(string $relative): string
     {
         $path = base_path($relative);

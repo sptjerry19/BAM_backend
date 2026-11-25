@@ -148,6 +148,7 @@ final class ContentPlanner
                 }
 
                 $item = ContentItem::create([
+                    'replaces_item_id' => $this->failedVideo($plan, $p['slot'])?->id,
                     'plan_id' => $plan->id,
                     'channel_id' => $channel->id,
                     'slot' => $p['slot'],
@@ -233,12 +234,21 @@ final class ContentPlanner
         return ContentItem::query()
             ->where('channel_id', $channel->id)
             ->where('status', '!=', 'cancelled')
+            // fallback: a video that failed or was blocked no longer holds the slot
+            ->where(fn ($q) => $q->where('content_type', '!=', 'video')->orWhereNotIn('status', ['failed', 'blocked']))
             ->whereHas('plan', fn ($q) => $q->whereDate('plan_date', $date))
             ->get()
             ->map(fn (ContentItem $i) => $i->slot->value)
             ->unique()
             ->values()
             ->all();
+    }
+
+    /** The failed or blocked video a new item of this slot stands in for. */
+    private function failedVideo(ContentPlan $plan, string $slot): ?ContentItem
+    {
+        return ContentItem::query()->where('plan_id', $plan->id)->where('slot', $slot)->where('content_type', 'video')
+            ->whereIn('status', ['failed', 'blocked'])->latest('id')->first();
     }
 
     private function findOrCreatePlan(ContentChannel $channel, string $date): ContentPlan
