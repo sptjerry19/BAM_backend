@@ -10,6 +10,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\ValidationException;
 use PDOException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -26,6 +27,7 @@ class Handler extends ExceptionHandler
         'current_password',
         'password',
         'password_confirmation',
+        'token',
     ];
 
     /**
@@ -54,6 +56,10 @@ class Handler extends ExceptionHandler
 
     private function renderApi(Throwable $e): JsonResponse
     {
+        if ($e instanceof HttpResponseException) {
+            return $e->getResponse();
+        }
+
         if ($e instanceof ValidationException) {
             return ApiResponse::error(
                 $e->validator->errors()->first() ?: __('messages.validation_error'),

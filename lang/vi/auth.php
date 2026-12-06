@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'reset_mail_ignore' => 'Nếu bạn không yêu cầu, hãy bỏ qua email này.',
+    'reset_mail_expiry' => 'Liên kết có hiệu lực trong :minutes phút và chỉ sử dụng một lần.',
+    'reset_mail_action' => 'Đặt lại mật khẩu',
+    'reset_mail_intro' => 'Bạn nhận được email này vì có yêu cầu đặt lại mật khẩu tài khoản.',
+    'reset_mail_subject' => 'Đặt lại mật khẩu JBadminton',
+    'throttled' => 'Bạn đã thử quá nhiều lần. Vui lòng chờ rồi thử lại.',
+    'reset_unavailable' => 'Chưa gửi được yêu cầu khôi phục. Vui lòng thử lại sau.',
     'validation' => [
         'name_required' => 'Vui lòng nhập họ tên.',
         'name_string' => 'Họ tên phải là chuỗi ký tự.',
@@ -22,8 +29,8 @@ return [
     'unauthorized' => 'Chưa xác thực.',
     'forbidden' => 'Bạn không có quyền thực hiện thao tác này.',
     'email_not_found' => 'Không tìm thấy tài khoản với email này.',
-    'forgot_success' => 'Mã đặt lại mật khẩu đã được tạo.',
+    'forgot_success' => 'Nếu email đã đăng ký, liên kết đặt lại mật khẩu sẽ được gửi vào hộp thư.',
     'reset_success' => 'Đặt lại mật khẩu thành công.',
-    'reset_invalid' => 'Mã đặt lại mật khẩu không hợp lệ.',
+    'reset_invalid' => 'Liên kết đặt lại không hợp lệ hoặc đã hết hạn. Vui lòng yêu cầu liên kết mới.',
     'reset_expired' => 'Mã đặt lại mật khẩu đã hết hạn.',
 ];
