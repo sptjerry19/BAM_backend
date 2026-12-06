@@ -69,7 +69,7 @@ class ProductService
             }
         }
 
-        $query = Product::query()->select(self::LIST_COLUMNS);
+        $query = Product::query()->select($this->listColumns());
 
         if ($search !== '') {
             $query->where(function (Builder $q) use ($search) {
@@ -246,7 +246,7 @@ class ProductService
         $limit = max(1, min($limit, 20));
 
         return Product::query()
-            ->select(self::LIST_COLUMNS)
+            ->select($this->listColumns())
             ->orderByDesc('sold_count')
             ->orderByDesc('rating')
             ->orderByDesc('featured')
@@ -364,7 +364,15 @@ class ProductService
         }
 
         unset($data['keep_images'], $data['image_files']);
-        $product->update($data);
+        \Illuminate\Support\Facades\DB::transaction(function () use ($product, $data) {
+            $current = Product::whereKey($product->id)->lockForUpdate()->firstOrFail();
+            if (isset($data['stock']) && $data['stock'] < ($current->reserved_stock ?? 0)) app(\App\Services\Order\OrderPricingService::class)->fail('inventory');
+            if (isset($data['stock']) && \Illuminate\Support\Facades\Schema::hasTable('inventory_baselines')) {
+                \Illuminate\Support\Facades\DB::table('inventory_baselines')->insertOrIgnore(['product_id'=>$current->id,'stock'=>$current->stock,'sold_count'=>$current->sold_count ?? 0,'created_at'=>now()]);
+                if ((int) $data['stock'] !== $current->stock) \Illuminate\Support\Facades\DB::table('inventory_adjustments')->insert(['product_id'=>$current->id,'stock_delta'=>(int)$data['stock']-$current->stock,'actor_id'=>auth('api')->id(),'created_at'=>now(),'updated_at'=>now()]);
+            }
+            $current->update($data);
+        });
 
         $fresh = $product->fresh();
         $this->forgetListCountCache($previousCategory);
@@ -377,16 +385,26 @@ class ProductService
 
     public function delete(Product $product): void
     {
+        if (($product->reserved_stock ?? 0) > 0) app(\App\Services\Order\OrderPricingService::class)->fail('inventory');
         $category = $product->category;
 
-        $this->uploads->deleteMany($product->images ?? []);
-
-        if ($product->image && ! in_array($product->image, $product->images ?? [], true)) {
-            $this->uploads->delete($product->image);
-        }
-
-        $product->delete();
+        \Illuminate\Support\Facades\DB::transaction(function () use ($product) {
+            $current = Product::whereKey($product->id)->lockForUpdate()->firstOrFail();
+            if (($current->reserved_stock ?? 0) > 0) app(\App\Services\Order\OrderPricingService::class)->fail('inventory');
+            $current->delete();
+            \Illuminate\Support\Facades\DB::afterCommit(function () use ($current) {
+                try {
+                    $this->uploads->deleteMany($current->images ?? []);
+                    if ($current->image && ! in_array($current->image, $current->images ?? [], true)) $this->uploads->delete($current->image);
+                } catch (\Throwable $e) { Log::warning('Product image cleanup deferred', ['product_id'=>$current->id]); }
+            });
+        });
         $this->forgetListCountCache($category);
+    }
+
+    private function listColumns(): array
+    {
+        return \Illuminate\Support\Facades\Schema::hasColumn('products', 'reserved_stock') ? [...self::LIST_COLUMNS, 'reserved_stock'] : self::LIST_COLUMNS;
     }
 
     /**

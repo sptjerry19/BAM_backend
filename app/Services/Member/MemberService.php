@@ -55,6 +55,9 @@ class MemberService
     public function delete(Member $member): void
     {
         DB::transaction(function () use ($member) {
+            if (\Illuminate\Support\Facades\Schema::hasTable('point_wallets') && DB::table('point_wallets')->where('member_id', $member->id)->exists()) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['member_id' => [__('messages.order_member_history')]]);
+            }
             MemberEquipment::query()->where('member_id', $member->id)->delete();
             ProductReview::query()->where('member_id', $member->id)->update(['member_id' => null]);
             User::query()->where('member_id', $member->id)->where('role', '!=', 'admin')->delete();

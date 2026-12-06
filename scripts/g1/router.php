@@ -26,7 +26,7 @@ config([
 // Rebind its callbacks to persistent fixture storage for real HTTP throttling.
 $oldLimiter = app(\Illuminate\Cache\RateLimiter::class);
 $limiter = new \Illuminate\Cache\RateLimiter(app('cache')->store('file'));
-foreach (['api', 'auth-login', 'auth-register', 'auth-forgot', 'auth-reset'] as $name) {
+foreach (['api', 'auth-login', 'auth-register', 'auth-forgot', 'auth-reset', 'order-create', 'order-quote', 'order-read', 'order-cancel'] as $name) {
     $limiter->for($name, $oldLimiter->limiter($name));
 }
 \Illuminate\Support\Facades\RateLimiter::swap($limiter);

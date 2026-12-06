@@ -29,6 +29,9 @@ class RouteServiceProvider extends ServiceProvider
         });
 
         $reply = fn (Request $request, array $headers) => \App\Http\Responses\ApiResponse::error(__('auth.throttled'), 429)->withHeaders($headers);
+        foreach (['order-create'=>10, 'order-quote'=>60, 'order-read'=>60, 'order-cancel'=>20] as $name=>$maximum) {
+            RateLimiter::for($name, fn (Request $request) => Limit::perMinute($maximum)->by($name.':'.$request->ip())->response($reply));
+        }
         foreach (['auth-login' => [10, 30], 'auth-register' => [5, 10], 'auth-forgot' => [3, 10], 'auth-reset' => [5, 20]] as $name => [$perEmail, $perIp]) {
             RateLimiter::for($name, function (Request $request) use ($name, $perEmail, $perIp, $reply) {
                 $input = $request->input('email');

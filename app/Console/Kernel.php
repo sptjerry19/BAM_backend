@@ -20,6 +20,7 @@ class Kernel extends ConsoleKernel
         $scope = (string) config('content-studio.schedule_scope', 'all');
 
         if (in_array($scope, ['all', 'social'], true)) {
+            $schedule->command('orders:process')->everyMinute()->withoutOverlapping(5)->onOneServer();
             $this->scheduleSocial($schedule);
         }
 

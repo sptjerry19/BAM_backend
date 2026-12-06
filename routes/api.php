@@ -51,7 +51,11 @@ Route::group([
     });
 
     // Guest checkout allowed; the authenticated identity is resolved server-side.
-    Route::post('/orders', [OrderController::class, 'store']);
+    Route::post('/orders', [OrderController::class, 'store'])->middleware('throttle:order-create');
+    Route::post('/orders/quote', [OrderController::class, 'quote'])->middleware('throttle:order-quote');
+    Route::get('/orders/{order}', [OrderController::class, 'show'])->middleware('throttle:order-read');
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->middleware('throttle:order-cancel');
+    Route::get('/promotions', [OrderController::class, 'promotions']);
 
     Route::get('/rankings', [RankingController::class, 'index']);
     Route::get('/athletes/{athlete}', [RankingController::class, 'show']);
@@ -85,6 +89,8 @@ Route::group([
 
     // Authenticated member actions
     Route::group(['middleware' => 'auth:api'], function () {
+        Route::get('/orders', [OrderController::class, 'index']);
+        Route::get('/points/wallet', [OrderController::class, 'wallet']);
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::post('/refresh', [AuthController::class, 'refresh']);
         Route::get('/me', [AuthController::class, 'me']);
@@ -103,6 +109,11 @@ Route::group([
 
         // Admin only — write / manage
         Route::middleware('admin')->group(function () {
+            Route::get('/admin/orders', [OrderController::class, 'adminIndex']);
+            Route::patch('/admin/orders/{order}', [OrderController::class, 'transition']);
+            Route::get('/admin/promotions', [OrderController::class, 'promotions']);
+            Route::post('/admin/promotions', [OrderController::class, 'savePromotion']);
+            Route::put('/admin/promotions/{promotion}', [OrderController::class, 'savePromotion']);
             Route::get('/stats', [StatsController::class, 'index']);
             Route::post('/uploads', [UploadController::class, 'store']);
             Route::get('/members', [MemberController::class, 'index']);

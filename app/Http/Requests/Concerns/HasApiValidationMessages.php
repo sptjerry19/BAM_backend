@@ -54,6 +54,9 @@ trait HasApiValidationMessages
     protected function defaultMessages(): array
     {
         return [
+            'distinct' => __('messages.validation.distinct'),
+            'size.string' => __('messages.validation.size.string'),
+            'after' => __('messages.validation.after'),
             'prohibited' => __('messages.validation.prohibited'),
             'required' => __('messages.validation.required'),
             'string' => __('messages.validation.string'),
