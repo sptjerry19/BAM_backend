@@ -3,6 +3,8 @@
 namespace App\Http\Requests\Order;
 
 use App\Http\Requests\Concerns\HasApiValidationMessages;
+use App\Services\Payment\PaymentService;
+use Illuminate\Validation\Rule;
 
 class StoreOrderRequest extends QuoteOrderRequest
 {
@@ -22,7 +24,7 @@ class StoreOrderRequest extends QuoteOrderRequest
             'customer_email' => 'required|email|max:255',
             'shipping_address' => 'required|string|max:500',
             'note' => 'nullable|string|max:1000',
-            'payment_method' => 'required|in:cod',
+            'payment_method' => ['required', Rule::in(app(PaymentService::class)->methods())],
             'idempotency_key' => 'required|uuid',
             'quote_hash' => 'required|string|size:64',
             'quote_expires_at' => 'required|integer',

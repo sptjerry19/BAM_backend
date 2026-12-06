@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\MemberController;
 use App\Http\Controllers\Api\MemberEquipmentController;
 use App\Http\Controllers\Api\NewsController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\RankingController;
 use App\Http\Controllers\Api\ProductReviewController;
@@ -56,6 +57,10 @@ Route::group([
     Route::get('/orders/{order}', [OrderController::class, 'show'])->middleware('throttle:order-read');
     Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->middleware('throttle:order-cancel');
     Route::get('/promotions', [OrderController::class, 'promotions']);
+    Route::get('/payment-methods', [PaymentController::class, 'methods']);
+    Route::post('/payments/momo/ipn', [PaymentController::class, 'ipn']);
+    Route::post('/orders/{order}/payment/start', [PaymentController::class, 'start'])->name('payments.start')->middleware('throttle:order-cancel');
+    Route::post('/orders/{order}/payment/refund', [PaymentController::class, 'requestRefund'])->middleware('throttle:order-cancel');
 
     Route::get('/rankings', [RankingController::class, 'index']);
     Route::get('/athletes/{athlete}', [RankingController::class, 'show']);
@@ -110,6 +115,9 @@ Route::group([
         // Admin only — write / manage
         Route::middleware('admin')->group(function () {
             Route::get('/admin/orders', [OrderController::class, 'adminIndex']);
+            Route::get('/admin/payments', [PaymentController::class, 'listing']);
+            Route::post('/admin/orders/{order}/payment/bank', [PaymentController::class, 'bank'])->name('payments.bank');
+            Route::post('/admin/orders/{order}/payment/refund', [PaymentController::class, 'completeRefund'])->name('payments.complete');
             Route::patch('/admin/orders/{order}', [OrderController::class, 'transition']);
             Route::get('/admin/promotions', [OrderController::class, 'promotions']);
             Route::post('/admin/promotions', [OrderController::class, 'savePromotion']);

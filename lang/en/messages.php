@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'order_payment_amount' => 'This amount is outside the payment method limits. Select COD.',
+    'order_payment_required' => 'Payment must be confirmed before fulfillment.',
+    'order_refund_required' => 'Use the refund workflow for a paid order.',
+    'order_return_required' => 'Confirm that merchandise has been returned, or that the order has not shipped.',
+    'order_points_refund' => 'Earned points have been spent. Reconcile the wallet before refunding.',
     'order_member_history' => 'Members with shopping wallets must be retained for reconciliation. Deactivate the account instead of deleting it.',
     'order_stock' => 'Insufficient available stock. Refresh your quote.',
     'order_price' => 'Invalid catalog price. Please contact the store.',
@@ -93,6 +98,7 @@ return [
     ],
 
     'attributes' => [
+        'receipt' => 'receipt reference', 'returned' => 'returned inventory confirmation',
         'idempotency_key' => 'confirmation key', 'quote_hash' => 'quote signature', 'quote_expires_at' => 'quote expiry',
         'voucher_code' => 'voucher code', 'points_to_use' => 'points to use', 'access' => 'private access token',
         'fulfillment_status' => 'fulfillment status', 'payment_status' => 'payment status', 'reason' => 'reason',

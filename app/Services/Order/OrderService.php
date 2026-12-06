@@ -6,6 +6,7 @@ use App\Http\Responses\ApiResponse;
 use App\Jobs\Order\SendOrderNotification;
 use App\Models\Order;
 use App\Models\Product;
+use App\Services\Payment\PaymentService;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -36,11 +37,18 @@ class OrderService
                 $this->conflict('quote_changed');
             }
             $order = new Order;
+            $method = $data['payment_method'];
+            if ($method !== 'cod' && ($pricing['total'] <= 0 || ($method === 'momo' && ($pricing['total'] < 1000 || $pricing['total'] > 50000000)))) {
+                $this->pricing->fail('payment_amount');
+            }
             $order->forceFill(array_merge($pricing, collect($data)->only(['customer_name', 'customer_phone', 'customer_email', 'shipping_address', 'note'])->all(), [
                 'member_id' => auth('api')->user()?->member_id, 'public_id' => (string) Str::uuid(), 'lifecycle_version' => 1,
-                'status' => 'pending', 'fulfillment_status' => 'pending', 'payment_status' => 'cod_due', 'payment_method' => 'cod', 'expires_at' => now()->addHours(config('orders.hold_hours')),
+                'status' => 'pending', 'fulfillment_status' => 'pending', 'payment_status' => $method === 'cod' ? 'cod_due' : 'awaiting_payment', 'payment_method' => $method, 'expires_at' => now()->addHours(config('orders.hold_hours')),
             ]));
             $order->save();
+            if ($method !== 'cod') {
+                app(PaymentService::class)->open($order);
+            }
             if (! $order->member_id) {
                 $order->guest_token_hash = hash('sha256', $this->guestToken($order));
                 $order->save();
@@ -100,7 +108,8 @@ class OrderService
         if ($creation && ! $order->member_id) {
             $data['guest_access'] = $this->guestToken($order);
         }
-        $data['payment_instructions'] = __('messages.order_cod_instructions');
+        $data['payment_instructions'] = $order->payment_method === 'cod' ? __('messages.order_cod_instructions') : __('payments.instructions');
+        $data['payment'] = app(PaymentService::class)->detail($order);
 
         return $data;
     }
@@ -153,7 +162,7 @@ class OrderService
         return DB::transaction(fn () => $this->change($this->visible($id, null, true), $data['status'], $data), 3);
     }
 
-    private function change(Order $order, string $target, array $data): array
+    private function change(Order $order, string $target, array $data, bool $refunding = false): array
     {
         $from = $order->fulfillment_status;
         if ($order->lifecycle_version !== 1) {
@@ -162,6 +171,12 @@ class OrderService
         if ($from === $target) {
             return $this->resource($order);
         }
+        if (! $refunding && $order->payment_status === 'paid' && $target === 'cancelled') {
+            $this->conflict('refund_required');
+        }
+        if ($order->payment_method !== 'cod' && $order->payment_status !== 'paid' && in_array($target, ['confirmed', 'packing', 'shipped', 'delivered'], true)) {
+            $this->conflict('payment_required');
+        }
         $allowed = ['pending' => ['confirmed', 'cancelled', 'expired'], 'confirmed' => ['packing', 'cancelled'], 'packing' => ['shipped', 'cancelled'], 'shipped' => ['delivered']];
         if (! in_array($target, $allowed[$from] ?? [], true)) {
             $this->conflict('transition');
@@ -169,7 +184,7 @@ class OrderService
         if ($from === 'pending' && ! in_array($target, ['expired', 'cancelled'], true) && $order->expires_at?->lte(now())) {
             $this->conflict('expired');
         }
-        if ($target === 'delivered' && empty($data['cod_collected'])) {
+        if ($target === 'delivered' && $order->payment_method === 'cod' && empty($data['cod_collected'])) {
             $this->pricing->fail('cod');
         }
         if ($target === 'shipped' && empty($data['tracking_number'])) {
@@ -219,9 +234,57 @@ class OrderService
             $order->status = 'paid';
         }
         $order->save();
+        if ($target === 'delivered' && $order->payment_method === 'cod') {
+            app(PaymentService::class)->codDelivered($order, $data['reason'] ?? '');
+        }
+        if (! $refunding && in_array($target, ['cancelled', 'expired'], true)) {
+            app(PaymentService::class)->cancelPending($order);
+        }
         $this->event($order, $target, $from, $data['reason'] ?? null);
 
         return $this->resource($order);
+    }
+
+    public function confirmPayment(Order $order): void
+    {
+        $order->forceFill(['payment_status' => 'paid', 'fulfillment_status' => 'confirmed', 'expires_at' => null])->save();
+        $this->event($order, 'payment_confirmed', 'pending', null);
+    }
+
+    public function finalizeRefund(Order $order, string $reason, bool $returned): void
+    {
+        $from = $order->fulfillment_status;
+        if (in_array($from, ['pending', 'confirmed', 'packing'], true)) {
+            $this->change($order, 'cancelled', ['reason' => $reason], true);
+        } else {
+            if ($from !== 'delivered' || ! $returned) {
+                $this->conflict('return_required');
+            }
+            $products = Product::whereIn('id', array_column($order->items, 'product_id'))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            if ($order->promotion_id) {
+                DB::table('promotions')->where('id', $order->promotion_id)->lockForUpdate()->first();
+            }
+            if ($order->member_id) {
+                $wallet = $this->pricing->wallet($order->member_id);
+                $earned = (int) DB::table('point_ledger')->where('order_id', $order->id)->where('kind', 'earn')->value('balance_delta');
+                $delta = $order->points_used - $earned;
+                if ($wallet['available'] + $delta < 0) {
+                    $this->conflict('points_refund');
+                }
+                $this->points($order, 'refund', $delta, 0);
+            }
+            foreach ($order->items as $item) {
+                if (($products->get($item['product_id'])?->sold_count ?? 0) < $item['qty']) {
+                    $this->conflict('inventory');
+                }
+                DB::table('products')->where('id', $item['product_id'])->increment('stock', $item['qty']);
+                DB::table('products')->where('id', $item['product_id'])->decrement('sold_count', $item['qty']);
+                $this->inventoryEntry($order, $item, 'refund', $item['qty'], 0);
+            }
+            DB::table('promotion_redemptions')->where('order_id', $order->id)->update(['state' => 'released', 'updated_at' => now()]);
+        }
+        $order->forceFill(['payment_status' => 'refunded'])->save();
+        $this->event($order, 'refunded', $from, $reason);
     }
 
     public function expire(): int

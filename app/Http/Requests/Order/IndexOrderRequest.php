@@ -16,6 +16,6 @@ class IndexOrderRequest extends FormRequest
 
     public function rules(): array
     {
-        return ['per_page' => 'nullable|integer|min:1|max:100', 'page' => 'nullable|integer|min:1', 'fulfillment_status' => 'nullable|in:pending,confirmed,packing,shipped,delivered,cancelled,expired,legacy', 'payment_status' => 'nullable|in:cod_due,paid,void,unverified', 'search' => 'nullable|string|max:120', 'from' => 'nullable|date_format:Y-m-d', 'to' => 'nullable|date_format:Y-m-d'.($this->filled('from') ? '|after_or_equal:from' : '')];
+        return ['per_page' => 'nullable|integer|min:1|max:100', 'page' => 'nullable|integer|min:1', 'fulfillment_status' => 'nullable|in:pending,confirmed,packing,shipped,delivered,cancelled,expired,legacy', 'payment_status' => 'nullable|in:cod_due,paid,void,unverified,awaiting_payment,refunded', 'filter' => 'nullable|in:review,pending,refund', 'search' => 'nullable|string|max:120', 'from' => 'nullable|date_format:Y-m-d', 'to' => 'nullable|date_format:Y-m-d'.($this->filled('from') ? '|after_or_equal:from' : '')];
     }
 }

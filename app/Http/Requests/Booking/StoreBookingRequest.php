@@ -27,7 +27,7 @@ class StoreBookingRequest extends FormRequest
             'customer_name' => 'required|string|max:255',
             'customer_phone' => 'required|string|max:20',
             'customer_email' => 'required|email|max:255',
-            'payment_method' => 'required|in:venue,bank,momo',
+            'payment_method' => 'required|in:venue',
             'note' => 'nullable|string|max:1000',
         ];
     }
