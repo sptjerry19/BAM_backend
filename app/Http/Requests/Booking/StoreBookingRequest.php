@@ -19,7 +19,9 @@ class StoreBookingRequest extends FormRequest
         return [
             'court_id' => 'required|exists:courts,id',
             'member_id' => 'prohibited',
-            'booking_date' => 'required|date',
+            'booking_date' => 'required|date_format:Y-m-d',
+            'request_key' => 'nullable|uuid',
+            'expected_total' => 'nullable|integer|min:0',
             'slots' => 'required|array|min:1|max:40',
             'slots.*.court_number' => 'required|integer|min:1',
             'slots.*.start_time' => 'required|date_format:H:i',
