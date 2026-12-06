@@ -90,6 +90,10 @@ class OrderService
     {
         $data = $order->toArray();
         $data['events'] = DB::table('order_events')->where('order_id', $order->id)->orderBy('id')->get();
+        foreach ($data['events'] as $event) {
+            $event->created_at = \Carbon\Carbon::parse($event->created_at, config('app.timezone'))->toIso8601String();
+            $event->updated_at = \Carbon\Carbon::parse($event->updated_at, config('app.timezone'))->toIso8601String();
+        }
         if (auth('api')->user()?->isAdmin()) {
             $data['notifications'] = DB::table('order_notifications')->whereIn('event_id', $data['events']->pluck('id'))->get(['id', 'event_id', 'status', 'attempts', 'sent_at']);
         }

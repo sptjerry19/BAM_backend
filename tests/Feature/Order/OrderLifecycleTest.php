@@ -163,6 +163,8 @@ class OrderLifecycleTest extends TestCase
         $this->assertSame(5, DB::table('order_notifications')->count());
         $this->getJson('/api/orders/'.$order['public_id'])->assertOk()->assertJsonPath('data.payment_status', 'paid');
         $this->getJson('/api/stats')->assertOk()->assertJsonPath('data.totalRevenue', 230000);
+        $detail = $this->getJson('/api/orders/'.$order['public_id'])->assertOk()->json('data');
+        $this->assertMatchesRegularExpression('/T.*(?:Z|[+-]\d{2}:\d{2})$/', $detail['events'][0]['created_at']);
     }
 
     public function test_illegal_transitions_and_shipping_without_tracking_are_rejected(): void
