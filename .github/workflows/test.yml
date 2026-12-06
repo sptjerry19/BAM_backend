@@ -96,6 +96,8 @@ jobs:
       # the video tests render a real clip
       - name: Install FFmpeg
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: G0 report renderer regression tests
+        run: python3 -m unittest discover -s tests/Python -p 'test_*.py' -v
       # PHPUnit forces its own disposable SQLite connection, including social/auth tests.
       # The MySQL migration above is a separate compatibility gate, not a concurrency test.
       - name: Full PHPUnit baseline

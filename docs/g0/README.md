@@ -18,6 +18,17 @@ PHPUnit dùng `tests/bootstrap.php`, không nạp `.env` và không dùng config
 
 Trên máy Windows hiện tại, sandbox làm `is_readable()` trả false dù `is_file()` và PHP include vẫn đọc được file. PHPUnit kiểm `is_readable()` nên dừng trước khi chạy. Đã xác minh chạy cùng PHP ngoài sandbox thì trả true và toàn bộ test chạy được. Chạy lệnh trong terminal Windows bình thường hoặc qua cơ chế phê duyệt chạy ngoài sandbox của Codex; không sửa vendor, không đổi ACL, không tắt kiểm tra của PHPUnit.
 
+## Render báo cáo từ evidence trong checkout
+
+Đặt `browser-smoke.json`, `mysql-smoke.json`, `toolchain.json`, `environment.json`, `layout-regression.json` và `phpunit.xml` trong `reports/g0/` của repository backend. Chạy từ repository:
+
+```powershell
+python scripts/g0/report.py
+python -m unittest discover -s tests/Python -p 'test_*.py' -v
+```
+
+Renderer đọc evidence và ghi `reports/g0/index.html` trong cùng checkout, độc lập với thư mục đang đứng khi gọi script. Không tìm evidence ở thư mục cha của repository. Regression test chạy CLI trong checkout tạm và kiểm tra cả trường hợp evidence ở thư mục cha bị trùng tên.
+
 ## Môi trường UI/API cục bộ
 
 Đây là fixture để kiểm chứng, **không phải staging tương đương production**. Không dùng dữ liệu thật hoặc mở cổng public.

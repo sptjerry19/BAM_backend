@@ -4,7 +4,8 @@ from html import escape
 import json
 import xml.etree.ElementTree as ET
 
-root = Path(__file__).resolve().parents[3]
+# scripts/g0/report.py lives two directory levels below the repository root.
+root = Path(__file__).resolve().parents[2]
 out = root / 'reports' / 'g0'
 load = lambda name: json.loads((out / name).read_text(encoding='utf-8-sig'))
 browser = load('browser-smoke.json')
