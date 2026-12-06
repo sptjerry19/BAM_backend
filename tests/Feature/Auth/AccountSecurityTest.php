@@ -282,6 +282,45 @@ class AccountSecurityTest extends TestCase
         }
     }
 
+    public function test_expired_bearer_does_not_block_public_browsing(): void
+    {
+        $token = $this->token($this->owner);
+        $this->travel(auth('api')->factory()->getTTL() + 1)->minutes();
+        foreach (['/api/courts', '/api/products'] as $path) {
+            $guest = $this->withHeaders(['Authorization' => ''])->getJson($path)->assertOk()->json();
+            $this->withToken($token)->getJson($path)->assertOk()->assertExactJson($guest);
+        }
+    }
+
+    public function test_expired_bearer_uses_guest_privacy_on_public_profiles(): void
+    {
+        $token = $this->token($this->owner);
+        $path = '/api/profiles/'.$this->owner->id;
+        $this->withToken($token)->getJson($path)->assertOk()->assertJsonPath('data.is_owner', true);
+        $this->travel(auth('api')->factory()->getTTL() + 1)->minutes();
+        $this->withToken($token)->getJson($path)->assertOk()
+            ->assertJsonPath('data.is_owner', false)->assertJsonMissingPath('data.email');
+    }
+
+    public function test_revoked_bearer_cannot_restore_owner_privileges_on_public_profiles(): void
+    {
+        $token = $this->token($this->owner);
+        $this->owner->auth_version++;
+        $this->owner->save();
+        $this->withToken($token)->getJson('/api/profiles/'.$this->owner->id)->assertOk()
+            ->assertJsonPath('data.is_owner', false)->assertJsonMissingPath('data.email');
+        $this->getJson('/api/me')->assertUnauthorized();
+    }
+
+    public function test_expired_bearer_still_cannot_access_protected_reads_or_write_as_a_guest(): void
+    {
+        $token = $this->token($this->owner);
+        $this->travel(auth('api')->factory()->getTTL() + 1)->minutes();
+        $this->withToken($token)->getJson('/api/me')->assertUnauthorized();
+        $this->postJson('/api/refresh')->assertUnauthorized();
+        $this->postJson('/api/orders', [])->assertUnauthorized();
+    }
+
     private function orderBody(): array
     {
         $product = Product::create(['name' => 'Fixture', 'brand' => 'G1', 'category' => 'racket', 'price' => 500000, 'stock' => 5]);
