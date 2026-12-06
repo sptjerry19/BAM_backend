@@ -29,10 +29,10 @@ Route::group([
     'middleware' => 'api',
 ], function () {
    // Public (no JWT) — browse courts & products
-    Route::post('/login', [AuthController::class, 'login']);
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
-    Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+    Route::post('/login', [AuthController::class, 'login'])->name('auth.login')->middleware('throttle:auth-login');
+    Route::post('/register', [AuthController::class, 'register'])->name('auth.register')->middleware('throttle:auth-register');
+    Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->name('auth.forgot')->middleware('throttle:auth-forgot');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('auth.reset')->middleware('throttle:auth-reset');
 
     Route::group(['prefix' => 'products'], function () {
         Route::get('/', [ProductController::class, 'index']);
@@ -50,7 +50,7 @@ Route::group([
         Route::get('/{court}', [CourtController::class, 'show']);
     });
 
-    // Guest checkout allowed — member_id optional when logged in
+    // Guest checkout allowed; the authenticated identity is resolved server-side.
     Route::post('/orders', [OrderController::class, 'store']);
 
     Route::get('/rankings', [RankingController::class, 'index']);

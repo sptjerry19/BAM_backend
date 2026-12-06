@@ -35,6 +35,7 @@ return [
     'booking_too_short' => 'Please select at least :hours hours.',
 
     'validation' => [
+        'prohibited' => 'Do not submit :attribute; it is derived from your authenticated session.',
         'uuid' => ':attribute must be a valid identifier.',
         'url' => ':attribute must be a valid HTTP or HTTPS URL.',
         'alpha_dash' => ':attribute may only contain letters, numbers, dashes and underscores.',
