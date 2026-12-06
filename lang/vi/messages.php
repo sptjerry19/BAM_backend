@@ -1,6 +1,22 @@
 <?php
 
 return [
+    'order_member_history' => 'Thành viên có sổ mua hàng cần được giữ để đối soát. Hãy chuyển tài khoản sang trạng thái ẩn thay vì xóa.',
+    'order_stock' => 'Sản phẩm không còn đủ tồn khả dụng. Vui lòng cập nhật báo giá.',
+    'order_price' => 'Giá sản phẩm chưa hợp lệ, vui lòng liên hệ cửa hàng.',
+    'order_voucher' => 'Voucher không hợp lệ, hết hạn, không đủ điều kiện hoặc đã hết lượt.',
+    'order_points' => 'Số điểm khả dụng không đủ, vượt tổng tiền hoặc không được cộng dồn với voucher.',
+    'order_idempotency' => 'Mã xác nhận đã dùng cho nội dung đơn khác.',
+    'order_quote_changed' => 'Báo giá đã hết hạn hoặc thay đổi. Hãy cập nhật và xác nhận lại.',
+    'order_legacy' => 'Đơn cũ chỉ được xem; cần đối soát trước khi chuyển sang quy trình mới.',
+    'order_transition' => 'Không thể chuyển trạng thái đơn theo thứ tự này.',
+    'order_expired' => 'Đơn đã hết thời gian chờ xác nhận.',
+    'order_cod' => 'Cần xác nhận đã thu đủ tiền COD khi giao thành công.',
+    'order_tracking' => 'Cần mã vận đơn trước khi chuyển sang đang giao.',
+    'order_inventory' => 'Không thể thay đổi tồn đã giữ. Vui lòng đối soát tồn kho.',
+    'order_cod_instructions' => 'Thanh toán đủ tiền cho đơn vị vận chuyển khi nhận hàng. Cửa hàng xác nhận đơn trước khi đóng gói.',
+    'order_mail_subject' => 'Cập nhật đơn hàng Jerry Badminton',
+    'order_mail' => "Đơn :id đã chuyển sang :status. Tổng thanh toán: :total VND. Xem chi tiết: :url",
     'social_content_required' => 'Vui lòng nhập nội dung hoặc thêm ảnh.',
     'cr_lap_required' => 'Cần hoàn thành một vòng trước khi xây nhà cấp 3.',
     'cr_invalid_stake' => 'Tiền cược phải nhỏ hơn vốn ban đầu.',
@@ -35,6 +51,9 @@ return [
     'booking_too_short' => 'Vui lòng chọn tối thiểu :hours giờ.',
 
     'validation' => [
+        'distinct' => ':attribute không được trùng lặp.',
+        'size' => ['string' => ':attribute cần đúng :size ký tự.'],
+        'after' => ':attribute phải sau :date.',
         'prohibited' => 'Không được gửi :attribute; hệ thống xác định từ phiên đăng nhập.',
         'uuid' => ':attribute không đúng định dạng mã định danh.',
         'url' => ':attribute phải là liên kết HTTP hoặc HTTPS hợp lệ.',
@@ -74,6 +93,13 @@ return [
     ],
 
     'attributes' => [
+        'idempotency_key' => 'mã xác nhận đơn', 'quote_hash' => 'mã báo giá', 'quote_expires_at' => 'hạn báo giá',
+        'voucher_code' => 'mã voucher', 'points_to_use' => 'điểm sử dụng', 'access' => 'mã truy cập riêng',
+        'fulfillment_status' => 'trạng thái giao hàng', 'payment_status' => 'trạng thái tiền', 'reason' => 'lý do',
+        'tracking_number' => 'mã vận đơn', 'cod_collected' => 'xác nhận tiền COD', 'from' => 'từ ngày', 'to' => 'đến ngày',
+        'code' => 'mã khuyến mãi', 'type' => 'loại khuyến mãi', 'value' => 'giá trị', 'min_subtotal' => 'đơn tối thiểu',
+        'max_discount' => 'giảm tối đa', 'max_uses' => 'tổng lượt', 'per_user_limit' => 'lượt mỗi tài khoản',
+        'allow_points' => 'cộng dồn điểm', 'active' => 'trạng thái bật', 'starts_at' => 'thời gian bắt đầu', 'ends_at' => 'thời gian kết thúc',
         'file' => 'tệp tải lên',
         'hidden' => 'ẩn khỏi hồ sơ',
         'keep_media_ids' => 'media giữ lại',

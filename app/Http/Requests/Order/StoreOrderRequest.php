@@ -3,9 +3,8 @@
 namespace App\Http\Requests\Order;
 
 use App\Http\Requests\Concerns\HasApiValidationMessages;
-use Illuminate\Foundation\Http\FormRequest;
 
-class StoreOrderRequest extends FormRequest
+class StoreOrderRequest extends QuoteOrderRequest
 {
     use HasApiValidationMessages;
 
@@ -16,20 +15,18 @@ class StoreOrderRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        return array_merge(parent::rules(), [
             'member_id' => 'prohibited',
             'customer_name' => 'required|string|max:120',
             'customer_phone' => 'required|string|max:32',
             'customer_email' => 'required|email|max:255',
             'shipping_address' => 'required|string|max:500',
             'note' => 'nullable|string|max:1000',
-            'payment_method' => 'required|in:cod,bank,apple_pay,momo',
-            'status' => 'nullable|in:pending,paid,shipped',
-            'items' => 'required|array|min:1',
-            'items.*.product_id' => 'required|string|exists:products,id',
-            'items.*.qty' => 'required|integer|min:1',
-            'items.*.price' => 'nullable|integer|min:0',
-        ];
+            'payment_method' => 'required|in:cod',
+            'idempotency_key' => 'required|uuid',
+            'quote_hash' => 'required|string|size:64',
+            'quote_expires_at' => 'required|integer',
+        ]);
     }
 
     protected function customAttributes(): array

@@ -13,7 +13,9 @@ class StatsService
     public function dashboard(): array
     {
         $memberSpend = (int) Member::sum('total_cost');
-        $orderRevenue = (int) Order::whereIn('status', ['paid', 'shipped'])->sum('total');
+        // Shipping COD does not mean payment has been collected. Historical
+        // orders remain unverified until explicitly reconciled.
+        $orderRevenue = (int) Order::where('payment_status', 'paid')->sum('total');
         $bookingRevenue = (int) Booking::where('status', 'confirmed')->sum('total_price');
 
         return [

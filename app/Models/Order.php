@@ -21,9 +21,14 @@ class Order extends Model
     ];
 
     protected $casts = [
+        'lifecycle_version' => 'integer',
+        'expires_at' => 'datetime',
+        'cancellation_requested_at' => 'datetime',
         'total' => 'integer',
         'items' => 'array',
     ];
+
+    protected $hidden = ['guest_token_hash'];
 
     public function member(): BelongsTo
     {

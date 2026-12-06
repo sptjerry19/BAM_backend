@@ -324,11 +324,14 @@ class AccountSecurityTest extends TestCase
     private function orderBody(): array
     {
         $product = Product::create(['name' => 'Fixture', 'brand' => 'G1', 'category' => 'racket', 'price' => 500000, 'stock' => 5]);
-        return ['customer_name' => 'Fixture', 'customer_phone' => '0900000000', 'customer_email' => 'fixture@example.test', 'shipping_address' => 'Fixture address', 'payment_method' => 'cod', 'items' => [['product_id' => (string) $product->id, 'qty' => 1]]];
+        $body = ['customer_name' => 'Fixture', 'customer_phone' => '0900000000', 'customer_email' => 'fixture@example.test', 'shipping_address' => 'Fixture address', 'payment_method' => 'cod', 'items' => [['product_id' => (string) $product->id, 'qty' => 1]], 'idempotency_key' => (string) \Illuminate\Support\Str::uuid()];
+        $quote = $this->postJson('/api/orders/quote', $body)->assertOk()->json('data');
+        return $body + array_intersect_key($quote, array_flip(['quote_hash', 'quote_expires_at']));
     }
 
     public function test_order_identity_is_derived_from_auth_not_client_input(): void
     {
+        $this->withToken($this->token($this->owner));
         $body = $this->orderBody();
         $this->withToken($this->token($this->owner))->postJson('/api/orders', $body + ['member_id' => (string) $this->other->member_id])->assertUnprocessable()->assertJsonValidationErrors('member_id');
         $this->postJson('/api/orders', $body)->assertCreated()->assertJsonPath('data.member_id', $this->owner->member_id);

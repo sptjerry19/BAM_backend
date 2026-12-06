@@ -28,6 +28,7 @@ class Product extends Model
     ];
 
     protected $casts = [
+        'reserved_stock' => 'integer',
         'price' => 'integer',
         'original_price' => 'integer',
         'stock' => 'integer',
@@ -37,6 +38,13 @@ class Product extends Model
         'sold_count' => 'integer',
         'images' => 'array',
     ];
+
+    protected $appends = ['available_stock'];
+
+    public function getAvailableStockAttribute(): int
+    {
+        return max(0, (int) $this->stock - (int) $this->reserved_stock);
+    }
 
     public function searchableAs(): string
     {

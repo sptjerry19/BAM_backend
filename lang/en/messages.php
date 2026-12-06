@@ -1,6 +1,22 @@
 <?php
 
 return [
+    'order_member_history' => 'Members with shopping wallets must be retained for reconciliation. Deactivate the account instead of deleting it.',
+    'order_stock' => 'Insufficient available stock. Refresh your quote.',
+    'order_price' => 'Invalid catalog price. Please contact the store.',
+    'order_voucher' => 'Voucher is invalid, expired, ineligible or fully redeemed.',
+    'order_points' => 'Insufficient available points, excess discount or voucher stacking is disabled.',
+    'order_idempotency' => 'This confirmation key was used for different order content.',
+    'order_quote_changed' => 'Quote expired or changed. Refresh and confirm the new quote.',
+    'order_legacy' => 'Historical order is read only until reconciled.',
+    'order_transition' => 'This order state transition is not allowed.',
+    'order_expired' => 'The order confirmation hold has expired.',
+    'order_cod' => 'Confirm full COD collection before completing delivery.',
+    'order_tracking' => 'A tracking number is required before shipping.',
+    'order_inventory' => 'Reserved inventory cannot be changed. Reconcile stock first.',
+    'order_cod_instructions' => 'Pay the courier in full on delivery. The store confirms the order before packing.',
+    'order_mail_subject' => 'Jerry Badminton order update',
+    'order_mail' => 'Order :id changed to :status. Amount due: :total VND. Details: :url',
     'social_content_required' => 'Please enter content or attach media.',
     'cr_lap_required' => 'Complete one lap before building a level 3 house.',
     'cr_invalid_stake' => 'The stake must be less than starting capital.',
@@ -35,6 +51,9 @@ return [
     'booking_too_short' => 'Please select at least :hours hours.',
 
     'validation' => [
+        'distinct' => ':attribute must not contain duplicates.',
+        'size' => ['string' => ':attribute must contain exactly :size characters.'],
+        'after' => ':attribute must be after :date.',
         'prohibited' => 'Do not submit :attribute; it is derived from your authenticated session.',
         'uuid' => ':attribute must be a valid identifier.',
         'url' => ':attribute must be a valid HTTP or HTTPS URL.',
@@ -74,6 +93,13 @@ return [
     ],
 
     'attributes' => [
+        'idempotency_key' => 'confirmation key', 'quote_hash' => 'quote signature', 'quote_expires_at' => 'quote expiry',
+        'voucher_code' => 'voucher code', 'points_to_use' => 'points to use', 'access' => 'private access token',
+        'fulfillment_status' => 'fulfillment status', 'payment_status' => 'payment status', 'reason' => 'reason',
+        'tracking_number' => 'tracking number', 'cod_collected' => 'COD collection', 'from' => 'start date', 'to' => 'end date',
+        'code' => 'promotion code', 'type' => 'promotion type', 'value' => 'value', 'min_subtotal' => 'minimum subtotal',
+        'max_discount' => 'maximum discount', 'max_uses' => 'total uses', 'per_user_limit' => 'uses per account',
+        'allow_points' => 'point stacking', 'active' => 'active state', 'starts_at' => 'start time', 'ends_at' => 'end time',
         'file' => 'uploaded file',
         'hidden' => 'hidden from profile',
         'keep_media_ids' => 'retained media',
