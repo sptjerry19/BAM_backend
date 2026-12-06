@@ -4,6 +4,7 @@ namespace App\Console;
 
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+use Illuminate\Support\Facades\Cache;
 
 class Kernel extends ConsoleKernel
 {
@@ -40,7 +41,9 @@ class Kernel extends ConsoleKernel
 
     private function scheduleContentStudio(Schedule $schedule): void
     {
-        // Only commands that exist. Publish / sync / report arrive with their phase.
+        $schedule->call(fn () => Cache::put('content-studio:scheduler-tick', now()->toIso8601String(), now()->addDay()))
+            ->name('content-studio-heartbeat')->everyMinute()->onOneServer();
+        // Publishing: due posts a person agreed to, read-back, numbers and the daily report.
         //
         // onOneServer(): the legacy `scheduler` container (scope `all`) and the
         // `content-scheduler` container share the same .env, so both register these
@@ -49,6 +52,10 @@ class Kernel extends ConsoleKernel
 
         // Discovery first, so the plan sees today's sources. Both in Asia/Ho_Chi_Minh.
         $tz = (string) config('content-studio.timezone');
+        $schedule->command('content:dispatch-ready')->everyFiveMinutes()->withoutOverlapping(10)->onOneServer();
+        $schedule->command('content:sync-publications')->everyTenMinutes()->withoutOverlapping(10)->onOneServer();
+        $schedule->command('content:sync-metrics')->dailyAt('00:15')->timezone($tz)->withoutOverlapping(30)->onOneServer();
+        $schedule->command('content:report')->dailyAt('23:00')->timezone($tz)->withoutOverlapping(30)->onOneServer();
         $schedule->command('content:discover')->dailyAt('05:50')->timezone($tz)->withoutOverlapping(30)->onOneServer();
         // Source videos: fetch queued direct links, and drop files that never got publishing rights.
         $schedule->command('content:discover-videos')->dailyAt('06:20')->timezone($tz)->withoutOverlapping(30)->onOneServer();

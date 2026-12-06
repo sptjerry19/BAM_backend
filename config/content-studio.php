@@ -316,6 +316,52 @@ return [
         'script_timeout_seconds' => 150,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Publishing to TikTok (Content Posting API, Direct Post), phase 4
+    |--------------------------------------------------------------------------
+    | Contract read from developers.tiktok.com on 27/11/2026. TikTok has no "post
+    | later" parameter: we keep the time and send when it is due. Its guidelines
+    | require the creator's express consent for every post, so there is no
+    | automatic publishing. Off until enabled AND fully configured.
+    */
+    'tiktok' => [
+        'enabled' => (bool) env('CONTENT_TIKTOK_ENABLED', false),
+        'api_base' => 'https://open.tiktokapis.com',
+        'authorize_url' => 'https://www.tiktok.com/v2/auth/authorize/',
+        // must equal a redirect URI registered in Login Kit
+        'redirect_uri' => env('TIKTOK_REDIRECT_URI'),
+        // only ask for scopes the app was approved for; video.list and user.info.stats add metrics
+        'scopes' => array_values(array_filter(array_map('trim', explode(',', (string) env('TIKTOK_SCOPES', 'user.info.basic,video.publish'))))),
+        // public https origin whose /api/content-media/ prefix is verified in "URL properties"
+        'media_base_url' => env('TIKTOK_MEDIA_BASE_URL'),
+        // where the browser is sent after authorising (the admin page)
+        'return_url' => env('TIKTOK_RETURN_URL', '/admin/content-studio'),
+        'timeout_seconds' => 30,
+    ],
+
+    'publish' => [
+        // a post later than this (machine was off, automation paused) is not sent, never back-dated
+        'max_delay_minutes' => 120,
+        'max_schedule_days' => 30,
+        // TikTok may take an hour to pull the files
+        'media_url_ttl_minutes' => 130,
+        'stuck_sending_minutes' => 15,
+        'processing_timeout_hours' => 24,
+        // how long to keep asking for the public post id (moderation can take hours)
+        'post_id_wait_hours' => 48,
+        'max_attempts' => 5,
+    ],
+
+    'analytics' => [
+        'sync_days' => 30,
+        // below this many posts a comparison between groups says nothing
+        'min_sample' => 5,
+    ],
+
+    // the skill's daily delivery contract ("3 + 3"), reported as target / actual / missing
+    'report' => ['target_originals' => 3, 'target_downloads' => 3],
+
     'storage' => [
         // Where generated slides / manifests / export packages are written.
         // `?:` so an empty CONTENT_STORAGE_DISK= falls back instead of naming a disk called ""

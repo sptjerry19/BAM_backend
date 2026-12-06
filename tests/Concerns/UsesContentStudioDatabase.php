@@ -41,6 +41,8 @@ trait UsesContentStudioDatabase
         (require database_path('migrations/2026_11_07_100000_create_content_studio_tables.php'))->up();
         (require database_path('migrations/2026_11_08_100000_content_studio_phase2.php'))->up();
         (require database_path('migrations/2026_11_09_100000_create_racket_specs_table.php'))->up();
+        (require database_path('migrations/2026_11_27_100000_create_content_publishing_tables.php'))->up();
+        (require database_path('migrations/2026_12_07_120000_add_web_request_to_content_items.php'))->up();
 
         // EquipmentProvider reads the shop's `products` table. Minimal copy with the columns it uses.
         Schema::create('products', function (Blueprint $t) {

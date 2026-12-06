@@ -61,6 +61,7 @@ final class VideoScriptWriter
             instructions: $prompt['instructions'],
             input: [
                 'mode' => $mode,
+                'editorial_brief' => $item->brief_json['editorial_brief'] ?? null,
                 'source_title' => (string) $source->title,
                 'creator' => (string) $source->creator,
                 'segments' => array_map(fn (array $s, int $i) => [

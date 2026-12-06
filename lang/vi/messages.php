@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'content_studio' => [
+        'request_conflict' => 'Mã yêu cầu này đã được dùng cho nội dung khác.',
+        'draft_conflict' => 'Bài đã thay đổi hoặc đang bị khóa. Hãy tải lại trước khi sửa.',
+        'draft_paused' => 'Content Studio đang tắt hoặc tạm dừng.',
+        'review_required' => 'Bản dựng này cần được duyệt trước khi đăng.',
+        'source_missing' => 'Nguồn video chưa có tệp đã lưu.',
+        'commentary_invalid' => 'Lời thoại phải đúng thứ tự, không chồng nhau và nằm trong đoạn video.',
+    ],
     'order_payment_amount' => 'Số tiền ngoài phạm vi của phương thức này. Hãy chọn COD.',
     'order_payment_required' => 'Đơn cần được xác nhận đã thu tiền trước khi xử lý.',
     'order_refund_required' => 'Đơn đã thu tiền cần xử lý qua yêu cầu hoàn tiền.',

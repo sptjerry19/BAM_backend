@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\ContentStudio;
 use App\Enums\ContentStudio\ContentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
+use App\Services\ContentStudio\Review\WebDrafts;
 use App\Models\ContentStudio\ContentItem;
 use App\Services\ContentStudio\Ops\AutomationGate;
 use App\Services\ContentStudio\Quality\QualityGate;
@@ -50,6 +51,9 @@ class ReviewController extends Controller
                 'lock_version' => $item->lock_version,
                 'title' => $item->title,
                 'hook' => $item->hook,
+                'caption' => $item->caption,
+                'hashtags' => $item->hashtags_json ?? [],
+                'editable' => app(WebDrafts::class)->editable($item),
                 // exactly what would be posted: caption + hashtags (+ disclosure)
                 'final_caption' => $this->gate->finalCaption($item),
                 'blocked_reason' => $item->blocked_reason,

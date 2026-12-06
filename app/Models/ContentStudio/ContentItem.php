@@ -18,6 +18,8 @@ class ContentItem extends Model
         'hashtags_json', 'script_json', 'brief_json', 'fingerprint', 'replaces_item_id', 'scheduled_at',
     ];
 
+    protected $hidden = ['web_request_id', 'web_request_hash'];
+
     protected $casts = [
         'status' => ContentStatus::class,
         'slot' => ContentSlot::class,
@@ -57,6 +59,11 @@ class ContentItem extends Model
     public function assets(): HasMany
     {
         return $this->hasMany(ContentAsset::class, 'content_item_id');
+    }
+
+    public function publications(): HasMany
+    {
+        return $this->hasMany(ContentPublication::class, 'content_item_id');
     }
 
     public function runs(): HasMany

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\ContentStudio;
 use App\Enums\ContentStudio\RightsStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
+use App\Http\Requests\ContentStudio\SourceMediaRequest;
 use App\Models\ContentStudio\ContentSource;
 use App\Services\ContentStudio\Rights\RightsException;
 use App\Services\ContentStudio\Rights\RightsGate;
@@ -54,6 +55,21 @@ class SourceController extends Controller
         }
 
         return ApiResponse::success($this->present($source, $gate), 'Source recorded.', $source->wasRecentlyCreated ? 201 : 200);
+    }
+
+    public function media(SourceMediaRequest $request, ContentSource $source, SourceLibrary $library, RightsGate $gate): JsonResponse
+    {
+        if ($source->bucket !== SourceLibrary::BUCKET) {
+            return ApiResponse::error('This source does not accept video files.', 422);
+        }
+
+        try {
+            $library->ingest($source, $request->file('video')->getPathname(), $request->validated('basis'));
+        } catch (VideoException $e) {
+            return ApiResponse::error($e->getMessage(), 422, data: ['code' => $e->reasonCode]);
+        }
+
+        return ApiResponse::success($this->present($source->refresh(), $gate), 'Source file recorded.', 201);
     }
 
     public function rights(Request $request, ContentSource $source, RightsGate $gate): JsonResponse

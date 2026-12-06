@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'content_studio' => [
+        'request_conflict' => 'This request ID was already used with different content.',
+        'draft_conflict' => 'This draft changed or is locked. Reload before editing.',
+        'draft_paused' => 'Content Studio is disabled or paused.',
+        'review_required' => 'This render requires a new editorial review.',
+        'source_missing' => 'The source video has no stored media.',
+        'commentary_invalid' => 'Narration must be in order, without overlap, and fit within the clip.',
+    ],
     'order_payment_amount' => 'This amount is outside the payment method limits. Select COD.',
     'order_payment_required' => 'Payment must be confirmed before fulfillment.',
     'order_refund_required' => 'Use the refund workflow for a paid order.',

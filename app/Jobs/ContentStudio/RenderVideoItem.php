@@ -73,6 +73,11 @@ class RenderVideoItem extends ItemPipelineJob
 
             return;
         }
+        if ($item->brief_json['web_review_required'] ?? false) {
+            $this->settle($states, $item, ContentStatus::NeedsReview, __('messages.content_studio.review_required'), $run);
+
+            return;
+        }
         if (($item = $this->advance($states, $item, ContentStatus::Ready, $run)) === null) {
             return;
         }
