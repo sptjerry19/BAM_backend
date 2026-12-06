@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'order_payment_amount' => 'Số tiền ngoài phạm vi của phương thức này. Hãy chọn COD.',
+    'order_payment_required' => 'Đơn cần được xác nhận đã thu tiền trước khi xử lý.',
+    'order_refund_required' => 'Đơn đã thu tiền cần xử lý qua yêu cầu hoàn tiền.',
+    'order_return_required' => 'Chỉ hoàn sau khi xác nhận đã nhận lại hàng, hoặc đơn chưa giao cho vận chuyển.',
+    'order_points_refund' => 'Điểm thưởng của đơn đã được sử dụng. Cần đối soát ví trước khi hoàn.',
     'order_member_history' => 'Thành viên có sổ mua hàng cần được giữ để đối soát. Hãy chuyển tài khoản sang trạng thái ẩn thay vì xóa.',
     'order_stock' => 'Sản phẩm không còn đủ tồn khả dụng. Vui lòng cập nhật báo giá.',
     'order_price' => 'Giá sản phẩm chưa hợp lệ, vui lòng liên hệ cửa hàng.',
@@ -93,6 +98,7 @@ return [
     ],
 
     'attributes' => [
+        'receipt' => 'mã chứng từ', 'returned' => 'xác nhận nhập lại hàng',
         'idempotency_key' => 'mã xác nhận đơn', 'quote_hash' => 'mã báo giá', 'quote_expires_at' => 'hạn báo giá',
         'voucher_code' => 'mã voucher', 'points_to_use' => 'điểm sử dụng', 'access' => 'mã truy cập riêng',
         'fulfillment_status' => 'trạng thái giao hàng', 'payment_status' => 'trạng thái tiền', 'reason' => 'lý do',

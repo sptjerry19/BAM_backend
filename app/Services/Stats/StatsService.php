@@ -7,6 +7,7 @@ use App\Models\Court;
 use App\Models\Member;
 use App\Models\Order;
 use App\Models\Product;
+use Illuminate\Support\Facades\DB;
 
 class StatsService
 {
@@ -19,6 +20,8 @@ class StatsService
         $bookingRevenue = (int) Booking::where('status', 'confirmed')->sum('total_price');
 
         return [
+            'orderPaymentsReceived' => (int) DB::table('payment_attempts')->whereNotNull('captured_at')->sum('amount'),
+            'orderRefundsPaid' => (int) DB::table('payment_refunds')->where('status', 'completed')->sum('amount'),
             'totalRevenue' => $memberSpend + $orderRevenue + $bookingRevenue,
             'activeMembers' => Member::where('status', 'active')->count(),
             'openCourts' => Court::where('status', '!=', 'closed')->count(),
