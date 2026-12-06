@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
-         bootstrap="vendor/autoload.php"
+         bootstrap="tests/bootstrap.php"
          colors="true"
 >
     <testsuites>
@@ -18,19 +18,21 @@
         </include>
     </source>
     <php>
-        <env name="APP_ENV" value="testing"/>
+        <env name="APP_ENV" value="testing" force="true"/>
         <env name="APP_KEY" value="base64:nugRhXRzO7LCBYtnyXJletNrpIEnCCvZoRFvg67UhpY="/>
         <!-- Public test-only signing key; never use a developer or production key. -->
         <env name="JWT_SECRET" value="capital-rivals-test-only-signing-key-not-for-production-0123456789" force="true"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
-        <env name="CACHE_DRIVER" value="array"/>
-        <env name="CACHE_STORE" value="array"/>
-        <env name="SCOUT_DRIVER" value="null"/>
-        <env name="BROADCAST_CONNECTION" value="null"/>
-        <env name="BROADCAST_DRIVER" value="null"/>
-        <!-- <env name="DB_CONNECTION" value="sqlite"/> -->
-        <!-- <env name="DB_DATABASE" value=":memory:"/> -->
-        <env name="MAIL_MAILER" value="array"/>
+        <env name="CACHE_DRIVER" value="array" force="true"/>
+        <env name="CACHE_STORE" value="array" force="true"/>
+        <env name="SCOUT_DRIVER" value="null" force="true"/>
+        <env name="BROADCAST_CONNECTION" value="null" force="true"/>
+        <env name="BROADCAST_DRIVER" value="null" force="true"/>
+        <env name="DB_CONNECTION" value="sqlite" force="true"/>
+        <env name="DB_DATABASE" value=":memory:" force="true"/>
+        <env name="DATABASE_URL" value="" force="true"/>
+        <env name="FILESYSTEM_DISK" value="local" force="true"/>
+        <env name="MAIL_MAILER" value="array" force="true"/>
         <!-- Content Studio tests must not depend on (or touch) the developer's real .env. -->
         <env name="CONTENT_STUDIO_ENABLED" value="false" force="true"/>
         <env name="CONTENT_AUTOPUBLISH_ENABLED" value="false" force="true"/>
@@ -39,9 +41,12 @@
         <env name="OPENAI_API_KEY" value="" force="true"/>
         <env name="CONTENT_STORAGE_DISK" value="local" force="true"/>
         <env name="CONTENT_RENDER_DRIVER" value="gd" force="true"/>
+        <env name="CONTENT_TIKTOK_ENABLED" value="false" force="true"/>
+        <env name="TIKTOK_CLIENT_KEY" value="" force="true"/>
+        <env name="TIKTOK_CLIENT_SECRET" value="" force="true"/>
         <env name="PULSE_ENABLED" value="false"/>
-        <env name="QUEUE_CONNECTION" value="sync"/>
-        <env name="SESSION_DRIVER" value="array"/>
+        <env name="QUEUE_CONNECTION" value="sync" force="true"/>
+        <env name="SESSION_DRIVER" value="array" force="true"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
     </php>
 </phpunit>

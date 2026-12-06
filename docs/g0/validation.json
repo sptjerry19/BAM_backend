@@ -1,0 +1,32 @@
+{
+  "scope": "Clean PR worktrees based on origin/feature/content-studio-foundation; excludes uncommitted Content Studio publishing/video work",
+  "backend": {
+    "tests": 344,
+    "assertions": 1637,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "mysql": {
+    "version": "8.4.11",
+    "migrations": 28,
+    "category_other": true
+  },
+  "redis": "isolated ping/write/read/delete pass",
+  "frontend": {
+    "smoke": {
+      "passed": 86,
+      "failed": 0,
+      "pageErrors": 0,
+      "serverErrors": 0
+    },
+    "responsive": {
+      "passed": 24,
+      "failed": 0,
+      "pageErrors": 0,
+      "apiErrors": 0
+    }
+  },
+  "build": "npm run build passed in clean frontend worktree",
+  "frontend_pr": "https://github.com/sptjerry19/BAM_frontend/pull/14"
+}
