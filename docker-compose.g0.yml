@@ -1,0 +1,43 @@
+# Standalone stack. Always use -p jbam-g0 -f docker-compose.g0.yml.
+# No env_file, no external network, no production/developer volumes.
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: jbam_g0
+      MYSQL_USER: g0
+      MYSQL_PASSWORD: g0-fixture-only
+      MYSQL_ROOT_PASSWORD: g0-root-fixture-only
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pg0-root-fixture-only"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  check:
+    # Reuse the already-built local PHP image. Override with G0_PHP_IMAGE if needed.
+    image: ${G0_PHP_IMAGE:-backend-backend:latest}
+    profiles: ["tools"]
+    working_dir: /var/www/html
+    entrypoint: ["php"]
+    command: ["scripts/g0/mysql-smoke.php"]
+    environment:
+      G0_DOCKER_FIXTURE: "true"
+    volumes:
+      - ./:/var/www/html:ro
+    tmpfs:
+      - /var/www/html/storage
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy

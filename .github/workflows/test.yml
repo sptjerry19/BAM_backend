@@ -1,4 +1,4 @@
-name: Capital Rivals tests
+name: Backend baseline tests
 
 on:
   push:
@@ -12,6 +12,7 @@ on:
       - 'database/migrations/*capital_rivals*'
       - 'database/migrations/*content_studio*'
       - 'database/migrations/*racket_specs*'
+      - 'database/migrations/*content_publishing*'
       - 'resources/ai/**'
       - 'resources/content-studio/**'
       - 'resources/fonts/**'
@@ -19,6 +20,8 @@ on:
       - 'composer.json'
       - 'composer.lock'
       - 'phpunit.xml'
+      - 'scripts/g0/**'
+      - 'database/migrations/**'
       - '.github/workflows/test.yml'
   pull_request:
     paths:
@@ -38,6 +41,8 @@ on:
       - 'composer.json'
       - 'composer.lock'
       - 'phpunit.xml'
+      - 'scripts/g0/**'
+      - 'database/migrations/**'
       - '.github/workflows/test.yml'
   workflow_dispatch:
 
@@ -88,8 +93,18 @@ jobs:
         run: composer install --no-interaction --prefer-dist
       - name: Migrate
         run: php artisan migrate --force --no-interaction
-      - name: PHPUnit Capital Rivals
-        run: php artisan test --filter=CapitalRivals
-      # Runs on in-memory SQLite (tests/Concerns/UsesContentStudioDatabase), not the MySQL service.
-      - name: PHPUnit Content Studio
-        run: vendor/bin/phpunit tests/Unit/ContentStudio tests/Feature/ContentStudio
+      # the video tests render a real clip
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: G0 report renderer regression tests
+        run: python3 -m unittest discover -s tests/Python -p 'test_*.py' -v
+      # PHPUnit forces its own disposable SQLite connection, including social/auth tests.
+      # The MySQL migration above is a separate compatibility gate, not a concurrency test.
+      - name: Full PHPUnit baseline
+        run: php vendor/bin/phpunit --log-junit test-results/phpunit.xml
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-phpunit-results
+          path: test-results/phpunit.xml
