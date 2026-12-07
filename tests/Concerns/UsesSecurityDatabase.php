@@ -28,6 +28,8 @@ trait UsesSecurityDatabase
             '2026_12_06_200000_create_order_lifecycle',
             '2026_12_06_210000_create_payment_ledger',
             '2026_12_07_100000_create_booking_groups',
+            '2026_12_08_100000_create_account_storefront',
+            '2026_12_08_110000_create_competitive_matches',
         ] as $migration) {
             (require database_path('migrations/'.$migration.'.php'))->up();
         }

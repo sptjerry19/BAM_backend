@@ -25,6 +25,8 @@ class Kernel extends ConsoleKernel
             $schedule->command('payments:reconcile')->everyFiveMinutes()->withoutOverlapping(10)->onOneServer();
             $schedule->command('bookings:process')->everyMinute()->withoutOverlapping(5)->onOneServer();
             $this->scheduleSocial($schedule);
+            $schedule->call(fn () => app(\App\Services\Ranking\RankingService::class)->snapshot())
+                ->name('ranking-snapshot')->dailyAt('00:05')->timezone('Asia/Ho_Chi_Minh')->onOneServer();
         }
 
         if (in_array($scope, ['all', 'content'], true) && config('content-studio.enabled')) {

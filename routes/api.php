@@ -11,6 +11,8 @@ use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\RankingController;
 use App\Http\Controllers\Api\ProductReviewController;
 use App\Http\Controllers\Api\StatsController;
+use App\Http\Controllers\Api\MatchResultController;
+use App\Http\Controllers\Api\StorefrontController;
 use App\Http\Controllers\Api\CapitalRivals\RoomController as CapitalRivalsRoomController;
 use App\Http\Controllers\Api\UploadController;
 use App\Http\Controllers\AuthController;
@@ -110,6 +112,9 @@ Route::group([
         Route::delete('/members/{member}/equipment/{product}', [MemberController::class, 'detachEquipment']);
         Route::delete('/custom-equipments/{id}', [MemberEquipmentController::class, 'destroy']);
 
+        Route::get('/me/storefront', [StorefrontController::class, 'show']);
+        Route::put('/me/storefront', [StorefrontController::class, 'update']);
+
         Route::post('/bookings', [BookingController::class, 'store']);
         Route::get('/bookings', [BookingController::class, 'index']);
         Route::get('/bookings/{group}', [BookingController::class, 'show'])->whereUuid('group');
@@ -129,6 +134,9 @@ Route::group([
             Route::get('/admin/promotions', [OrderController::class, 'promotions']);
             Route::post('/admin/promotions', [OrderController::class, 'savePromotion']);
             Route::put('/admin/promotions/{promotion}', [OrderController::class, 'savePromotion']);
+            Route::get('/admin/matches', [MatchResultController::class, 'index']);
+            Route::post('/admin/matches', [MatchResultController::class, 'store']);
+            Route::patch('/admin/matches/{match}', [MatchResultController::class, 'update'])->whereNumber('match');
             Route::get('/stats', [StatsController::class, 'index']);
             Route::post('/uploads', [UploadController::class, 'store']);
             Route::get('/members', [MemberController::class, 'index']);

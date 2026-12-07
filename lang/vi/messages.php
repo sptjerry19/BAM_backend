@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'stats_period' => 'Chọn khoảng tối đa 366 ngày.',
+    'match_conflict' => 'Trạng thái trận đã đổi. Hãy tải lại danh sách.',
+    'storefront_conflict' => 'Dữ liệu đã thay đổi trên thiết bị khác.',
     'content_studio' => [
         'request_conflict' => 'Mã yêu cầu này đã được dùng cho nội dung khác.',
         'draft_conflict' => 'Bài đã thay đổi hoặc đang bị khóa. Hãy tải lại trước khi sửa.',
@@ -106,6 +109,12 @@ return [
     ],
 
     'attributes' => [
+        'first_id' => 'tay vợt thứ nhất',
+        'second_id' => 'tay vợt thứ hai',
+        'winner_id' => 'người thắng',
+        'played_on' => 'ngày thi đấu',
+        'from' => 'ngày bắt đầu',
+        'to' => 'ngày kết thúc',
         'receipt' => 'mã chứng từ', 'returned' => 'xác nhận nhập lại hàng',
         'idempotency_key' => 'mã xác nhận đơn', 'quote_hash' => 'mã báo giá', 'quote_expires_at' => 'hạn báo giá',
         'voucher_code' => 'mã voucher', 'points_to_use' => 'điểm sử dụng', 'access' => 'mã truy cập riêng',

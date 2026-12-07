@@ -7,6 +7,7 @@ use App\Models\Member;
 use App\Services\Social\PostService;
 use App\Services\Social\ProfileService;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class RankingService
 {
@@ -16,9 +17,7 @@ class RankingService
     public function boards(int $limit = 20): array
     {
         $limit = max(1, min($limit, 50));
-        $members = Member::query()
-            ->where('status', 'active')
-            ->get();
+        $members = $this->rankedMembers();
 
         $monthStats = $this->monthBookingStats();
 
@@ -34,6 +33,8 @@ class RankingService
      */
     private function athletes(Collection $members, int $limit): array
     {
+        $previous = DB::table('ranking_snapshots')->where('period_start', '<', $this->period())->max('period_start');
+        $ranks = $previous ? DB::table('ranking_snapshots')->where('period_start', $previous)->pluck('rank', 'member_id') : collect();
         return $members
             ->sort(function (Member $a, Member $b) {
                 return [(int) $b->points, (int) $b->wins, (string) $a->id]
@@ -41,7 +42,7 @@ class RankingService
             })
             ->take($limit)
             ->values()
-            ->map(function (Member $member, int $index) {
+            ->map(function (Member $member, int $index) use ($ranks) {
                 $matches = (int) $member->matches;
                 $wins = (int) $member->wins;
 
@@ -55,7 +56,9 @@ class RankingService
                     'points' => (int) $member->points,
                     'win' => $wins,
                     'loss' => max(0, $matches - $wins),
-                    'trend' => 'same',
+                    'trend' => $ranks->has($member->id) ? match ($ranks[$member->id] <=> ($index + 1)) {
+                        1 => 'up', -1 => 'down', default => 'same',
+                    } : null,
                     'avatar' => $member->avatar,
                 ];
             })
@@ -106,7 +109,7 @@ class RankingService
                     'hours' => $row['hours'],
                     'bookings' => $row['bookings'],
                     'spend' => (int) $member->total_cost,
-                    'trend' => 'same',
+                    'trend' => null,
                     'avatar' => $member->avatar,
                 ];
             })
@@ -119,14 +122,9 @@ class RankingService
     public function athlete(string $id): array
     {
         $member = Member::query()->where('status', 'active')->findOrFail($id);
-        $board = $this->athletes(
-            Member::query()->where('status', 'active')->get(),
-            500
-        );
+        $board = $this->athletes($this->rankedMembers(), PHP_INT_MAX);
         $card = collect($board)->firstWhere('id', (string) $member->id);
 
-        $matches = (int) $member->matches;
-        $wins = (int) $member->wins;
         $photos = array_values(array_filter([(string) $member->avatar]));
         $profile = app(ProfileService::class)->member((int) $member->id);
         $posts = $profile['id'] ? app(PostService::class)->list($profile['id'], ['per_page' => 3])['data'] : [];
@@ -139,10 +137,10 @@ class RankingService
             'handle' => 'member-'.$member->id,
             'club' => $profile['club'] ?? 'JBadminton',
             'level' => $member->level,
-            'points' => (int) $member->points,
-            'win' => $wins,
-            'loss' => max(0, $matches - $wins),
-            'trend' => 'same',
+            'points' => $card['points'] ?? 0,
+            'win' => $card['win'] ?? 0,
+            'loss' => $card['loss'] ?? 0,
+            'trend' => $card['trend'] ?? null,
             'avatar' => $member->avatar,
             'cover' => $profile['cover'] ?? null,
             'bio' => $profile['bio'] ?? null,
@@ -159,13 +157,45 @@ class RankingService
     /**
      * @return Collection<string|int, object>
      */
+    private function rankedMembers(): Collection
+    {
+        $totals = DB::table('competitive_points')
+            ->selectRaw('member_id, SUM(points) as points, COUNT(*) as matches, SUM(CASE WHEN won THEN 1 ELSE 0 END) as wins')
+            ->groupBy('member_id');
+        return Member::query()->where('members.status', 'active')->leftJoinSub($totals, 'verified', 'members.id', '=', 'verified.member_id')
+            ->select('members.*')
+            ->selectRaw('COALESCE(verified.points, 0) as points, COALESCE(verified.matches, 0) as matches, COALESCE(verified.wins, 0) as wins')
+            ->get();
+    }
+
+    public function snapshot(): void
+    {
+        $period = $this->period();
+        DB::transaction(function () use ($period) {
+            if (DB::table('ranking_snapshots')->where('period_start', $period)->exists()) {
+                return;
+            }
+            foreach (array_chunk($this->athletes($this->rankedMembers(), PHP_INT_MAX), 300) as $rows) {
+                DB::table('ranking_snapshots')->insertOrIgnore(array_map(fn ($row) => [
+                    'period_start' => $period, 'member_id' => $row['id'], 'rank' => $row['rank'],
+                ], $rows));
+            }
+        });
+    }
+
+    private function period(): string
+    {
+        return now('Asia/Ho_Chi_Minh')->startOfWeek()->toDateString();
+    }
+
     private function monthBookingStats(): Collection
     {
         return Booking::query()
             ->selectRaw('member_id, SUM(hours) as hours, COUNT(*) as bookings')
             ->whereNotNull('member_id')
-            ->where('status', '!=', 'cancelled')
-            ->whereDate('booking_date', '>=', now()->startOfMonth()->toDateString())
+            ->whereHas('group', fn ($query) => $query->where('status', 'confirmed'))
+            ->whereDate('booking_date', '>=', now('Asia/Ho_Chi_Minh')->startOfMonth()->toDateString())
+            ->whereDate('booking_date', '<=', now('Asia/Ho_Chi_Minh')->toDateString())
             ->groupBy('member_id')
             ->get()
             ->keyBy('member_id');
