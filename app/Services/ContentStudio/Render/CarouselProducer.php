@@ -4,6 +4,7 @@ namespace App\Services\ContentStudio\Render;
 
 use App\Models\ContentStudio\ContentAsset;
 use App\Models\ContentStudio\ContentItem;
+use App\Services\ContentStudio\Contracts\RenderOutput;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Throwable;
@@ -17,7 +18,7 @@ use Throwable;
  * is there, the render is done (this is what a recovered step relies on). A
  * version is immutable; changed text produces v{n+1} instead of overwriting.
  */
-final class CarouselProducer
+final class CarouselProducer implements RenderOutput
 {
     public function __construct(
         private readonly CarouselSpecBuilder $specs,

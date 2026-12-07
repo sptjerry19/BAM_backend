@@ -4,13 +4,9 @@ namespace App\Jobs\ContentStudio;
 
 use App\Enums\ContentStudio\ContentStatus;
 use App\Enums\ContentStudio\RunStatus;
-use App\Models\ContentStudio\ContentItem;
-use App\Models\ContentStudio\ContentPipelineRun;
 use App\Services\ContentStudio\Pipeline\CarouselPipeline;
 use App\Services\ContentStudio\Pipeline\StepRunner;
 use App\Services\ContentStudio\State\ContentStateMachine;
-use App\Services\ContentStudio\State\InvalidContentTransition;
-use App\Services\ContentStudio\State\StaleContentItem;
 
 /**
  * Produces ONE carousel end to end: verify -> render -> quality check -> export.
@@ -23,11 +19,11 @@ use App\Services\ContentStudio\State\StaleContentItem;
  * With the playwright driver the job runs on the media queue (the only place
  * Chromium exists); with gd it runs on the normal content queue.
  */
-class ProcessContentItem extends ContentStepJob
+class ProcessContentItem extends ItemPipelineJob
 {
-    public function __construct(public readonly string $runId)
+    public function __construct(string $runId)
     {
-        parent::__construct();
+        parent::__construct($runId);
         $this->timeout = config('content-studio.render.driver') === 'playwright' ? 900 : 180;
     }
 
@@ -43,17 +39,10 @@ class ProcessContentItem extends ContentStepJob
 
     public function handle(StepRunner $runner, CarouselPipeline $pipeline, ContentStateMachine $states): void
     {
-        $run = ContentPipelineRun::findOrFail($this->runId);
-        $item = $run->item;
-        if ($item === null || $run->status->isFinished()) {
+        if (($loaded = $this->load()) === null) {
             return;
         }
-        if ($item->status->isTerminal()) {
-            $this->abandon($run);
-
-            return;
-        }
-        $trace = $run->trace_id;
+        [$run, $item] = $loaded;
 
         // 1. verify -----------------------------------------------------------------
         $verify = $this->execute($runner, $run, 'verify', fn () => $pipeline->verify($item));
@@ -65,18 +54,12 @@ class ProcessContentItem extends ContentStepJob
 
             return;
         }
-        $item = $this->advance($states, $item, ContentStatus::Scripted, $trace);
-        if ($item === null) {
-            $this->abandon($run);
-
+        if (($item = $this->advance($states, $item, ContentStatus::Scripted, $run)) === null) {
             return;
         }
 
         // 2. render -----------------------------------------------------------------
-        $item = $this->advance($states, $item, ContentStatus::Producing, $trace);
-        if ($item === null) {
-            $this->abandon($run);
-
+        if (($item = $this->advance($states, $item, ContentStatus::Producing, $run)) === null) {
             return;
         }
         $render = $this->execute($runner, $run, 'render', fn () => $pipeline->render($item), ['expected_output' => $pipeline->expectedRenderOutput($item)]);
@@ -85,10 +68,7 @@ class ProcessContentItem extends ContentStepJob
         }
 
         // 3. quality check ----------------------------------------------------------------
-        $item = $this->advance($states, $item, ContentStatus::QualityCheck, $trace);
-        if ($item === null) {
-            $this->abandon($run);
-
+        if (($item = $this->advance($states, $item, ContentStatus::QualityCheck, $run)) === null) {
             return;
         }
         $quality = $this->execute($runner, $run, 'quality_check', fn () => $pipeline->quality($item));
@@ -102,10 +82,12 @@ class ProcessContentItem extends ContentStepJob
 
             return;
         }
-        $item = $this->advance($states, $item, ContentStatus::Ready, $trace);
-        if ($item === null) {
-            $this->abandon($run);
+        if ($item->brief_json['web_review_required'] ?? false) {
+            $this->settle($states, $item, ContentStatus::NeedsReview, __('messages.content_studio.review_required'), $run);
 
+            return;
+        }
+        if (($item = $this->advance($states, $item, ContentStatus::Ready, $run)) === null) {
             return;
         }
 
@@ -114,46 +96,5 @@ class ProcessContentItem extends ContentStepJob
         if ($export->isCompleted()) {
             $run->fresh()->markFinished(RunStatus::Succeeded);
         }
-    }
-
-    /**
-     * The item was cancelled or moved by someone else: end the run. Leaving it "running"
-     * would make content:recover re-send this job forever.
-     */
-    private function abandon(ContentPipelineRun $run): void
-    {
-        $fresh = $run->fresh();
-        if ($fresh !== null && ! $fresh->status->isFinished()) {
-            $fresh->markFinished(RunStatus::Cancelled, 'The item was cancelled or changed by someone else.');
-        }
-    }
-
-    /** Walk the item forward; null if it was cancelled or changed under us, so the job just stops. */
-    private function advance(ContentStateMachine $states, ContentItem $item, ContentStatus $target, string $trace): ?ContentItem
-    {
-        $item = $item->fresh();
-        if ($item === null || $item->status->isTerminal()) {
-            return null;
-        }
-
-        try {
-            return $states->advanceTo($item, $target, 'system', $trace);
-        } catch (StaleContentItem|InvalidContentTransition) {
-            return null; // an admin moved it (cancel, approve...): do not fight them
-        }
-    }
-
-    /** Put the item into its final state for this run and end the run cleanly. */
-    private function settle(ContentStateMachine $states, ContentItem $item, ContentStatus $status, string $reason, ContentPipelineRun $run): void
-    {
-        $item = $item->fresh();
-        if ($item !== null && ! $item->status->isTerminal()) {
-            try {
-                $states->settle($item, $status, $reason, 'system', $run->trace_id);
-            } catch (StaleContentItem|InvalidContentTransition) {
-                // already moved by someone else
-            }
-        }
-        $run->fresh()->markFinished(RunStatus::Succeeded);
     }
 }

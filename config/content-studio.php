@@ -243,6 +243,125 @@ return [
         'timeout_seconds' => 300,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Source videos ("reup" store, phase 3)
+    |--------------------------------------------------------------------------
+    | Only two ways in: a file the rights holder gave us (content:ingest-video), or a
+    | public https link that serves the video file itself. Platform pages are never
+    | scraped: there is no permitted download method for them here. Nothing from this
+    | store is published without rights evidence (RightsGate).
+    */
+    'reup' => [
+        'max_bytes' => (int) env('CONTENT_REUP_MAX_BYTES', 500 * 1024 * 1024),
+        'max_duration_seconds' => 600,
+        'sources_per_run' => (int) env('CONTENT_REUP_SOURCES_PER_RUN', 3),
+        // files of sources that never got publishing rights are deleted after this; metadata stays
+        'retention_days' => (int) env('CONTENT_REUP_RETENTION_DAYS', 30),
+        'download_timeout_seconds' => 600,
+        // the channel promotes products, so a licence that excludes commercial use is not enough
+        'require_commercial' => (bool) env('CONTENT_REUP_REQUIRE_COMMERCIAL', true),
+        // pages of these platforms are recorded as download_blocked without being fetched
+        'platform_hosts' => ['tiktok.com', 'douyin.com', 'youtube.com', 'youtu.be', 'bilibili.com', 'facebook.com', 'instagram.com'],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Video production (queue content-media; translation runs on queue content)
+    |--------------------------------------------------------------------------
+    */
+    'video' => [
+        'ffmpeg' => env('CONTENT_FFMPEG', 'ffmpeg'),
+        'ffprobe' => env('CONTENT_FFPROBE', 'ffprobe'),
+        'python' => env('CONTENT_MEDIA_PYTHON', 'python3'),
+        'width' => 1080,
+        'height' => 1920,
+        'fps' => 30,
+        'threads' => (int) env('CONTENT_FFMPEG_THREADS', 4),
+        'max_clip_seconds' => (int) env('CONTENT_VIDEO_MAX_CLIP_SECONDS', 180),
+        'render_timeout_seconds' => 1500,
+        // volume of the source's own audio under the voice-over, when the licence covers it
+        'original_audio_volume' => 0.15,
+        'whisper' => [
+            'script' => base_path('content-media/transcribe.py'),
+            // benchmark on the laptop before raising this (content:benchmark-video)
+            'model' => env('CONTENT_WHISPER_MODEL', 'small'),
+            'compute_type' => env('CONTENT_WHISPER_COMPUTE', 'int8'),
+            'timeout_seconds' => 1500,
+            // above this "probably not speech" score a segment is dropped
+            'max_no_speech_prob' => 0.6,
+            // below this average log probability the transcript is flagged for review
+            'min_avg_logprob' => -1.0,
+        ],
+        'tts' => [
+            'script' => base_path('content-media/tts.py'),
+            // edge-tts (Microsoft online voices): chosen by the channel owner on 26/11/2026
+            'voice' => env('CONTENT_TTS_VOICE', 'vi-VN-HoaiMyNeural'),
+            // a line is sped up at most this much to fit its slot; beyond that it is flagged
+            'max_speedup' => 1.25,
+            'timeout_seconds' => 600,
+        ],
+        'subtitle' => [
+            'font' => 'Be Vietnam Pro',
+            'font_dir' => resource_path('fonts'),
+            'size' => 62,
+            // keep clear of TikTok's own buttons and caption area
+            'margin_side' => 110,
+            'margin_bottom' => 440,
+            'chars_per_line' => 28,
+            'max_lines' => 2,
+        ],
+        'script_limits' => ['segments_max' => 120, 'segment_chars_max' => 220],
+        // one OpenAI request for a whole script; three tries must fit in TranslateVideo's timeout
+        'script_timeout_seconds' => 150,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Publishing to TikTok (Content Posting API, Direct Post), phase 4
+    |--------------------------------------------------------------------------
+    | Contract read from developers.tiktok.com on 27/11/2026. TikTok has no "post
+    | later" parameter: we keep the time and send when it is due. Its guidelines
+    | require the creator's express consent for every post, so there is no
+    | automatic publishing. Off until enabled AND fully configured.
+    */
+    'tiktok' => [
+        'enabled' => (bool) env('CONTENT_TIKTOK_ENABLED', false),
+        'api_base' => 'https://open.tiktokapis.com',
+        'authorize_url' => 'https://www.tiktok.com/v2/auth/authorize/',
+        // must equal a redirect URI registered in Login Kit
+        'redirect_uri' => env('TIKTOK_REDIRECT_URI'),
+        // only ask for scopes the app was approved for; video.list and user.info.stats add metrics
+        'scopes' => array_values(array_filter(array_map('trim', explode(',', (string) env('TIKTOK_SCOPES', 'user.info.basic,video.publish'))))),
+        // public https origin whose /api/content-media/ prefix is verified in "URL properties"
+        'media_base_url' => env('TIKTOK_MEDIA_BASE_URL'),
+        // where the browser is sent after authorising (the admin page)
+        'return_url' => env('TIKTOK_RETURN_URL', '/admin/content-studio'),
+        'timeout_seconds' => 30,
+    ],
+
+    'publish' => [
+        // a post later than this (machine was off, automation paused) is not sent, never back-dated
+        'max_delay_minutes' => 120,
+        'max_schedule_days' => 30,
+        // TikTok may take an hour to pull the files
+        'media_url_ttl_minutes' => 130,
+        'stuck_sending_minutes' => 15,
+        'processing_timeout_hours' => 24,
+        // how long to keep asking for the public post id (moderation can take hours)
+        'post_id_wait_hours' => 48,
+        'max_attempts' => 5,
+    ],
+
+    'analytics' => [
+        'sync_days' => 30,
+        // below this many posts a comparison between groups says nothing
+        'min_sample' => 5,
+    ],
+
+    // the skill's daily delivery contract ("3 + 3"), reported as target / actual / missing
+    'report' => ['target_originals' => 3, 'target_downloads' => 3],
+
     'storage' => [
         // Where generated slides / manifests / export packages are written.
         // `?:` so an empty CONTENT_STORAGE_DISK= falls back instead of naming a disk called ""

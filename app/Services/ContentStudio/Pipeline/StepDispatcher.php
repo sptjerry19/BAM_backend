@@ -4,7 +4,10 @@ namespace App\Services\ContentStudio\Pipeline;
 
 use App\Jobs\ContentStudio\ContentStepJob;
 use App\Models\ContentStudio\ContentPipelineRun;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
+use Throwable;
 
 /**
  * Dispatches the next job of a run AND remembers it on the run, so that
@@ -24,7 +27,18 @@ final class StepDispatcher
         $this->assertAllowed($jobClass, $args);
 
         $run->forceFill(['resume_job_json' => ['class' => $jobClass, 'args' => array_values($args)]])->save();
-        $this->send($jobClass, $args);
+        if (DB::transactionLevel() === 0) {
+            $this->send($jobClass, $args);
+            return;
+        }
+
+        DB::afterCommit(function () use ($run, $jobClass, $args) {
+            try {
+                $this->send($jobClass, $args);
+            } catch (Throwable) {
+                Log::warning('Content queue unavailable; run will be recovered.', ['run_id' => $run->id]);
+            }
+        });
     }
 
     /** Re-send the job saved on the run. Returns false when there is nothing valid to send. */

@@ -83,6 +83,67 @@ final class SafeHttpFetcher
         throw new FetchException('too_many_redirects', "More than {$maxRedirects} redirects.");
     }
 
+    /**
+     * Stream a large file to disk with the same protections as get(). The size limit
+     * is enforced while downloading; nothing is left behind when it fails.
+     *
+     * @param  list<string>  $allowedHosts
+     * @param  list<string>  $contentTypes
+     *
+     * @throws FetchException
+     */
+    public function download(string $url, array $allowedHosts, string $destination, int $maxBytes, int $timeout, array $contentTypes): void
+    {
+        $cfg = (array) config('content-studio.news.fetch');
+        $maxRedirects = (int) $cfg['max_redirects'];
+        $allowedHosts = array_map('strtolower', $allowedHosts);
+
+        try {
+            for ($hop = 0; $hop <= $maxRedirects; $hop++) {
+                [$host, $ip] = $this->validate($url, $allowedHosts);
+
+                try {
+                    $response = Http::withHeaders(['User-Agent' => (string) $cfg['user_agent']])
+                        ->withOptions($this->options($host, $ip, $maxBytes) + ['sink' => $destination])
+                        ->connectTimeout(10)
+                        ->timeout($timeout)
+                        ->get($url);
+                } catch (ConnectionException $e) {
+                    throw new FetchException('network', 'Network error fetching '.$host.': '.mb_substr($e->getMessage(), 0, 160));
+                } catch (Throwable $e) {
+                    throw new FetchException($e instanceof FetchException ? $e->reason : 'transport', mb_substr($e->getMessage(), 0, 200));
+                }
+
+                if ($response->redirect()) {
+                    $location = $response->header('Location');
+                    if ($location === '') {
+                        throw new FetchException('bad_redirect', 'Redirect without a Location header.');
+                    }
+                    $url = $this->absolute($location, $url);
+
+                    continue;
+                }
+
+                $this->check($response, $maxBytes, $contentTypes);
+                clearstatcache(true, $destination);
+                if (! is_file($destination) || filesize($destination) === 0) {
+                    throw new FetchException('empty', 'The server sent no data.');
+                }
+                if (filesize($destination) > $maxBytes) {
+                    throw new FetchException('too_large', "Response exceeds {$maxBytes} bytes.");
+                }
+
+                return;
+            }
+
+            throw new FetchException('too_many_redirects', "More than {$maxRedirects} redirects.");
+        } catch (FetchException $e) {
+            @unlink($destination);
+
+            throw $e;
+        }
+    }
+
     /** @return array{0: string, 1: string} host and the (checked) address to connect to */
     private function validate(string $url, array $allowedHosts): array
     {
@@ -176,6 +237,19 @@ final class SafeHttpFetcher
     /** @param list<string> $contentTypes */
     private function body(Response $response, int $maxBytes, array $contentTypes): string
     {
+        $this->check($response, $maxBytes, $contentTypes);
+
+        $body = $response->body();
+        if (strlen($body) > $maxBytes) {
+            throw new FetchException('too_large', "Response exceeds {$maxBytes} bytes.");
+        }
+
+        return $body;
+    }
+
+    /** Status, declared size and declared type. @param list<string> $contentTypes */
+    private function check(Response $response, int $maxBytes, array $contentTypes): void
+    {
         if (! $response->successful()) {
             throw new FetchException('http_status', 'HTTP '.$response->status());
         }
@@ -195,13 +269,6 @@ final class SafeHttpFetcher
                 throw new FetchException('content_type', 'Unexpected Content-Type: '.mb_substr($type, 0, 80));
             }
         }
-
-        $body = $response->body();
-        if (strlen($body) > $maxBytes) {
-            throw new FetchException('too_large', "Response exceeds {$maxBytes} bytes.");
-        }
-
-        return $body;
     }
 
     private function absolute(string $location, string $base): string

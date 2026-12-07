@@ -119,7 +119,9 @@ class AdminApiTest extends TestCase
     {
         $a = ContentSource::create(['platform' => 'tiktok', 'bucket' => 'reup', 'canonical_url' => 'https://e.test/a', 'url_hash' => ContentSource::hashUrl('https://e.test/a')]);
         $b = ContentSource::create(['platform' => 'youtube', 'bucket' => 'news', 'canonical_url' => 'https://e.test/b', 'url_hash' => ContentSource::hashUrl('https://e.test/b')]);
-        $b->forceFill(['rights_status' => 'licensed'])->save();
+        $b->forceFill(['rights_status' => 'licensed', 'license_evidence_json' => [
+            'granted_by' => 'Publisher', 'evidence' => 'Licence #1', 'platforms' => ['tiktok'], 'allow_edit' => true, 'allow_commercial' => true,
+        ]])->save();
 
         $this->as($this->admin)->getJson(self::BASE.'/sources?rights_status=licensed')
             ->assertOk()->assertJsonCount(1, 'data')

@@ -124,8 +124,14 @@ class QualityGateTest extends TestCase
         $factOnly->sources()->attach($this->newsSource(['bucket' => 'reup', 'trust' => null])->id, ['usage' => 'reference']);
         $this->assertNotContains('source_rights', $this->check($this->rendered($factOnly))[1]);
 
-        // and once rights are cleared with evidence it passes
+        // a status alone is not enough
         $reference->forceFill(['rights_status' => 'licensed'])->save();
+        $this->assertContains('source_rights', $this->check($item)[1]);
+
+        // and once rights are cleared with evidence it passes
+        $reference->forceFill(['license_evidence_json' => [
+            'granted_by' => 'Chủ video', 'evidence' => 'Văn bản đồng ý', 'platforms' => ['tiktok'], 'allow_edit' => true, 'allow_commercial' => true,
+        ]])->save();
         $this->assertNotContains('source_rights', $this->check($item)[1]);
     }
 

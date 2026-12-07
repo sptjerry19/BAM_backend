@@ -39,11 +39,13 @@ enum ContentStatus: string
             self::QualityCheck => [self::Ready, self::Producing, self::NeedsReview, self::Blocked, self::Failed, self::Cancelled],
             self::NeedsReview => [self::Ready, self::Producing, self::Blocked, self::Cancelled],
             self::Ready => [self::Scheduling, self::NeedsReview, self::Blocked, self::Cancelled],
-            self::Scheduling => [self::Scheduled, self::PublishUnknown, self::Blocked, self::Failed],
-            self::Scheduled => [self::Published, self::PublishUnknown, self::Failed, self::Cancelled],
+            // back to ready: the provider refused the post, nothing exists there
+            self::Scheduling => [self::Scheduled, self::PublishUnknown, self::Ready, self::Blocked, self::Failed],
+            // back to ready: the provider reported that processing the post failed
+            self::Scheduled => [self::Published, self::PublishUnknown, self::Ready, self::Failed, self::Cancelled],
             // After a timeout we must reconcile with the provider; never retry blindly.
             self::PublishUnknown => [self::Reconciliation],
-            self::Reconciliation => [self::Scheduled, self::Published, self::Failed],
+            self::Reconciliation => [self::Scheduled, self::Published, self::Ready, self::Failed],
             self::Published => [self::Measured],
             self::Blocked => [self::NeedsReview, self::Cancelled],
             self::Failed => [self::Researching, self::Producing, self::Cancelled],

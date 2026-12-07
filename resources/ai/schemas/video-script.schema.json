@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "hook", "caption", "hashtags", "segments", "review_reason"],
+  "properties": {
+    "title": { "type": "string" },
+    "hook": { "type": "string" },
+    "caption": { "type": "string" },
+    "hashtags": { "type": "array", "items": { "type": "string" } },
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text"],
+        "properties": {
+          "id": { "type": "integer" },
+          "text": { "type": "string" }
+        }
+      }
+    },
+    "review_reason": { "type": ["string", "null"] }
+  }
+}

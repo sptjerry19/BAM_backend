@@ -9,6 +9,7 @@ use App\Services\ContentStudio\Quality\QualityGate;
 use App\Services\ContentStudio\Quality\QualityReport;
 use App\Services\ContentStudio\Render\CarouselProducer;
 use App\Services\ContentStudio\Render\RenderException;
+use App\Services\ContentStudio\Render\RenderOutputs;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -75,9 +76,10 @@ final class CarouselPipeline
     public function quality(ContentItem $item): array
     {
         $report = $this->gate->evaluate($item);
-        $version = $this->producer->currentVersion($item);
-        $qaPath = $this->producer->directory($item, $version).'/qa.json';
-        Storage::disk($this->producer->disk())->put($qaPath, json_encode($report->toArray(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+        $producer = app(RenderOutputs::class)->for($item);
+        $version = $producer->currentVersion($item);
+        $qaPath = $producer->directory($item, $version).'/qa.json';
+        Storage::disk($producer->disk())->put($qaPath, json_encode($report->toArray(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
 
         return [
             'verdict' => $report->verdict(),
