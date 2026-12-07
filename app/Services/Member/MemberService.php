@@ -68,31 +68,31 @@ class MemberService
     public function attachEquipment(string $memberId, string $productId): Member
     {
         abort_unless(auth('api')->user()?->member_id === (int) $memberId, 403);
-        $member = Member::findOrFail($memberId);
         Product::findOrFail($productId);
 
-        $equipment = $member->equipment ?? [];
-
-        if (! in_array($productId, $equipment, true)) {
-            $equipment[] = $productId;
-            $member->update(['equipment' => $equipment]);
-        }
-
-        return $member->fresh();
+        return DB::transaction(function () use ($memberId, $productId) {
+            $member = Member::lockForUpdate()->findOrFail($memberId);
+            $equipment = array_map('strval', $member->equipment ?? []);
+            if (! in_array($productId, $equipment, true)) {
+                $equipment[] = $productId;
+                $member->update(['equipment' => $equipment]);
+            }
+            return $member;
+        });
     }
 
     public function detachEquipment(string $memberId, string $productId): Member
     {
         abort_unless(auth('api')->user()?->member_id === (int) $memberId, 403);
-        $member = Member::findOrFail($memberId);
+        return DB::transaction(function () use ($memberId, $productId) {
+            $member = Member::lockForUpdate()->findOrFail($memberId);
+            $equipment = array_values(array_filter(
+                $member->equipment ?? [],
+                fn ($id) => (string) $id !== $productId
+            ));
+            $member->update(['equipment' => $equipment]);
 
-        $equipment = array_values(array_filter(
-            $member->equipment ?? [],
-            fn (string $id) => $id !== $productId
-        ));
-
-        $member->update(['equipment' => $equipment]);
-
-        return $member->fresh();
+            return $member;
+        });
     }
 }

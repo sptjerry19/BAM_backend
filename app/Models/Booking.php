@@ -36,6 +36,11 @@ class Booking extends Model
         return $this->belongsTo(Court::class);
     }
 
+    public function group(): BelongsTo
+    {
+        return $this->belongsTo(BookingGroup::class, 'group_id');
+    }
+
     public function member(): BelongsTo
     {
         return $this->belongsTo(Member::class);

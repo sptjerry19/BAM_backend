@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'stats_period' => 'Select a period of at most 366 days.',
+    'match_conflict' => 'The match state has changed. Reload the list.',
+    'storefront_conflict' => 'Saved items changed on another device.',
     'content_studio' => [
         'request_conflict' => 'This request ID was already used with different content.',
         'draft_conflict' => 'This draft changed or is locked. Reload before editing.',
@@ -106,6 +109,12 @@ return [
     ],
 
     'attributes' => [
+        'first_id' => 'first competitor',
+        'second_id' => 'second competitor',
+        'winner_id' => 'winner',
+        'played_on' => 'match date',
+        'from' => 'start date',
+        'to' => 'end date',
         'receipt' => 'receipt reference', 'returned' => 'returned inventory confirmation',
         'idempotency_key' => 'confirmation key', 'quote_hash' => 'quote signature', 'quote_expires_at' => 'quote expiry',
         'voucher_code' => 'voucher code', 'points_to_use' => 'points to use', 'access' => 'private access token',
