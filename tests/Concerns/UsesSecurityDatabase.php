@@ -27,6 +27,7 @@ trait UsesSecurityDatabase
             '2026_08_09_145514_add_column_sold_to_products_table',
             '2026_12_06_200000_create_order_lifecycle',
             '2026_12_06_210000_create_payment_ledger',
+            '2026_12_07_100000_create_booking_groups',
         ] as $migration) {
             (require database_path('migrations/'.$migration.'.php'))->up();
         }

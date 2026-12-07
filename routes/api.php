@@ -111,9 +111,16 @@ Route::group([
         Route::delete('/custom-equipments/{id}', [MemberEquipmentController::class, 'destroy']);
 
         Route::post('/bookings', [BookingController::class, 'store']);
+        Route::get('/bookings', [BookingController::class, 'index']);
+        Route::get('/bookings/{group}', [BookingController::class, 'show'])->whereUuid('group');
+        Route::patch('/bookings/{group}', [BookingController::class, 'change'])->whereUuid('group')->name('bookings.change');
 
         // Admin only — write / manage
         Route::middleware('admin')->group(function () {
+            Route::get('/admin/bookings', [BookingController::class, 'calendar'])->name('bookings.calendar');
+            Route::post('/admin/bookings', [BookingController::class, 'place']);
+            Route::post('/admin/court-closures', [BookingController::class, 'close'])->name('bookings.close');
+            Route::delete('/admin/court-closures/{closure}', [BookingController::class, 'lift'])->whereNumber('closure')->name('bookings.lift');
             Route::get('/admin/orders', [OrderController::class, 'adminIndex']);
             Route::get('/admin/payments', [PaymentController::class, 'listing']);
             Route::post('/admin/orders/{order}/payment/bank', [PaymentController::class, 'bank'])->name('payments.bank');

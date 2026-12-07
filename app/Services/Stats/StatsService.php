@@ -2,7 +2,7 @@
 
 namespace App\Services\Stats;
 
-use App\Models\Booking;
+use App\Models\BookingGroup;
 use App\Models\Court;
 use App\Models\Member;
 use App\Models\Order;
@@ -17,7 +17,7 @@ class StatsService
         // Shipping COD does not mean payment has been collected. Historical
         // orders remain unverified until explicitly reconciled.
         $orderRevenue = (int) Order::where('payment_status', 'paid')->sum('total');
-        $bookingRevenue = (int) Booking::where('status', 'confirmed')->sum('total_price');
+        $bookingRevenue = (int) BookingGroup::where('payment_status', 'paid')->sum('total_price');
 
         return [
             'orderPaymentsReceived' => (int) DB::table('payment_attempts')->whereNotNull('captured_at')->sum('amount'),

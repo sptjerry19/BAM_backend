@@ -22,6 +22,7 @@ class Kernel extends ConsoleKernel
         if (in_array($scope, ['all', 'social'], true)) {
             $schedule->command('orders:process')->everyMinute()->withoutOverlapping(5)->onOneServer();
             $schedule->command('payments:reconcile')->everyFiveMinutes()->withoutOverlapping(10)->onOneServer();
+            $schedule->command('bookings:process')->everyMinute()->withoutOverlapping(5)->onOneServer();
             $this->scheduleSocial($schedule);
         }
 
