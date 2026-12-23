@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\CapitalRivals\RoomController as CapitalRivalsRoomCo
 use App\Http\Controllers\Api\UploadController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\GameProgressController;
 use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/social.php';
@@ -89,6 +90,8 @@ Route::group([
         Route::post('/refresh', [AuthController::class, 'refresh']);
         Route::get('/me', [AuthController::class, 'me']);
         Route::match(['put', 'post'], '/me', [AuthController::class, 'update']);
+        Route::get('/me/game-progress', [GameProgressController::class, 'show']);
+        Route::put('/me/game-progress', [GameProgressController::class, 'update']);
 
         Route::post('/products/{product}/reviews', [ProductReviewController::class, 'store']);
 
