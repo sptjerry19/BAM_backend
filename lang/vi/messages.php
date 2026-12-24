@@ -73,6 +73,9 @@ return [
         ],
     ],
 
+    'badminton' => [
+        'name_taken' => 'Tên này đã có người dùng. Hãy chọn tên khác.',
+    ],
     'attributes' => [
         'file' => 'tệp tải lên',
         'hidden' => 'ẩn khỏi hồ sơ',

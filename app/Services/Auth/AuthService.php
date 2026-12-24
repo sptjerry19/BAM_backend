@@ -4,6 +4,7 @@ namespace App\Services\Auth;
 
 use App\Models\Member;
 use App\Models\User;
+use App\Services\Badminton\Presence;
 use App\Services\Storage\FileUploadService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -120,6 +121,8 @@ class AuthService
 
     public function logout(): void
     {
+        // Friends in the badminton game see the member leave at once. A failure there must not stop a sign-out.
+        rescue(fn () => app(Presence::class)->leave((int) auth()->id()));
         auth()->logout();
     }
 

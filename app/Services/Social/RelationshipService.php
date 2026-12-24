@@ -35,7 +35,8 @@ class RelationshipService
 
                 return;
             }
-            abort_if($this->visibility->blocked($actor, $target), 403);
+            // Someone who was blocked gets the answer for a member who does not exist, as on the profile page.
+            abort_if($this->visibility->blocked($actor, $target), DB::table('user_blocks')->where($key)->exists() ? 403 : 404);
             if (in_array($action, ['follow', 'unfollow'])) {
                 $action === 'follow' ? DB::table('user_follows')->insertOrIgnore($key + ['created_at' => now()])
                     : DB::table('user_follows')->where($key)->delete();

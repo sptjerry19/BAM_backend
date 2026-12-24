@@ -73,6 +73,9 @@ return [
         ],
     ],
 
+    'badminton' => [
+        'name_taken' => 'This name is taken. Choose another one.',
+    ],
     'attributes' => [
         'file' => 'uploaded file',
         'hidden' => 'hidden from profile',
