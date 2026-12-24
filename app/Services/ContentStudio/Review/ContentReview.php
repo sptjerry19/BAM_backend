@@ -3,9 +3,11 @@
 namespace App\Services\ContentStudio\Review;
 
 use App\Enums\ContentStudio\ContentStatus;
+use App\Enums\ContentStudio\PublicationStatus;
 use App\Enums\ContentStudio\RunStatus;
 use App\Models\ContentStudio\ContentItem;
 use App\Models\ContentStudio\ContentPipelineRun;
+use App\Models\ContentStudio\ContentPublication;
 use App\Services\ContentStudio\Ops\ContentEventLogger;
 use App\Services\ContentStudio\Pipeline\ContentPipelineStarter;
 use App\Services\ContentStudio\Publishers\ManualExportPublisher;
@@ -140,6 +142,9 @@ final class ContentReview
                 ->whereIn('status', [RunStatus::Pending->value, RunStatus::Running->value])
                 ->get()
                 ->each(fn (ContentPipelineRun $run) => $run->markFinished(RunStatus::Cancelled, 'The item was cancelled.'));
+            // nothing queued for this item may be sent any more
+            ContentPublication::query()->where('content_item_id', $item->id)->where('status', PublicationStatus::Pending->value)
+                ->update(['status' => PublicationStatus::Cancelled->value, 'error_code' => 'item_cancelled', 'updated_at' => now()]);
             $this->events->log('content.cancelled', 'content_item', $item->id, ['reason' => $reason], $actor);
         });
     }

@@ -31,6 +31,12 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Content Studio publishing, server side only
+    'tiktok' => [
+        'client_key' => env('TIKTOK_CLIENT_KEY'),
+        'client_secret' => env('TIKTOK_CLIENT_SECRET'),
+    ],
+
     // Used only by Content Studio, server side. Never expose to the frontend.
     'openai' => [
         'key' => env('OPENAI_API_KEY'),

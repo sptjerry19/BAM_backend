@@ -10,7 +10,9 @@ use App\Models\ContentStudio\ContentChannel;
 use App\Models\ContentStudio\ContentItem;
 use App\Models\ContentStudio\ContentPipelineRun;
 use App\Models\ContentStudio\ContentPipelineStep;
+use App\Models\ContentStudio\ContentPublication;
 use App\Services\ContentStudio\Ops\AutomationGate;
+use App\Services\ContentStudio\Publishers\TikTok\TikTokAccount;
 use Illuminate\Http\JsonResponse;
 
 class OverviewController extends Controller
@@ -49,6 +51,13 @@ class OverviewController extends Controller
                     ->groupBy('status')->pluck('total', 'status'),
             ],
             'blockers' => $blockers,
+            'publishing' => [
+                'tiktok' => app(TikTokAccount::class)->health(),
+                // posts a person has to look at
+                'attention' => ContentPublication::query()->whereIn('status', ['unknown', 'blocked', 'failed', 'missed'])
+                    ->where('updated_at', '>=', now()->subDays(14))->count(),
+                'queued' => ContentPublication::query()->where('status', 'pending')->count(),
+            ],
             'system' => [
                 'last_step_heartbeat_at' => ContentPipelineStep::max('heartbeat_at'),
                 'disk_free_percent' => $freeBytes !== false && $totalBytes ? round($freeBytes / $totalBytes * 100, 1) : null,
