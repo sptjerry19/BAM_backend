@@ -19,6 +19,9 @@ use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/social.php';
 require __DIR__.'/content-studio.php';
+foreach (['profile', 'chat', 'economy'] as $part) {
+    require __DIR__.'/badminton/'.$part.'.php';
+}
 
 Route::get('/', function () {
     return response()->json([
