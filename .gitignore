@@ -19,3 +19,7 @@ yarn-error.log
 /.vscode
 docker-compose.override.yml
 /scripts/data/
+/storage/framework/g0/
+/tests/runtime/
+/test-results/
+__pycache__/

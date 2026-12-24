@@ -57,6 +57,9 @@
         "post-create-project-cmd": [
             "@php artisan key:generate --ansi"
         ],
+        "test": [
+            "@php vendor/bin/phpunit"
+        ],
         "test:cr": [
             "@php artisan test --filter=CapitalRivals"
         ]

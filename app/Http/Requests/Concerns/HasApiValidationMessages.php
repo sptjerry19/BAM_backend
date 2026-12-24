@@ -54,6 +54,7 @@ trait HasApiValidationMessages
     protected function defaultMessages(): array
     {
         return [
+            'prohibited' => __('messages.validation.prohibited'),
             'required' => __('messages.validation.required'),
             'string' => __('messages.validation.string'),
             'email' => __('messages.validation.email'),

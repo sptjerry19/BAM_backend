@@ -27,6 +27,7 @@ class User extends Authenticatable implements JWTSubject
     ];
 
     protected $casts = [
+        'auth_version' => 'integer',
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
@@ -40,6 +41,7 @@ class User extends Authenticatable implements JWTSubject
     {
         return [
             'role' => $this->role,
+            'auth_version' => (int) $this->auth_version,
         ];
     }
 

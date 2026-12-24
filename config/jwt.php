@@ -167,6 +167,7 @@ return [
     */
 
     'persistent_claims' => [
+        'auth_version',
         // 'foo',
         // 'bar',
     ],

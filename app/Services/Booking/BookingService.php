@@ -64,7 +64,7 @@ class BookingService
         }
 
         $status = ($data['payment_method'] ?? '') === 'venue' ? 'confirmed' : 'pending';
-        $memberId = $data['member_id'] ?? auth()->user()?->member_id;
+        $memberId = auth('api')->user()?->member_id;
         if ($memberId && ! Member::query()->whereKey($memberId)->exists()) {
             $memberId = null;
         }

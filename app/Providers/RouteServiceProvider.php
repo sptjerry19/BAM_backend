@@ -28,6 +28,18 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
+        $reply = fn (Request $request, array $headers) => \App\Http\Responses\ApiResponse::error(__('auth.throttled'), 429)->withHeaders($headers);
+        foreach (['auth-login' => [10, 30], 'auth-register' => [5, 10], 'auth-forgot' => [3, 10], 'auth-reset' => [5, 20]] as $name => [$perEmail, $perIp]) {
+            RateLimiter::for($name, function (Request $request) use ($name, $perEmail, $perIp, $reply) {
+                $input = $request->input('email');
+                $email = hash('sha256', is_string($input) ? mb_strtolower(trim($input)) : '');
+                return [
+                    Limit::perMinute($perEmail)->by($name.':email:'.$email)->response($reply),
+                    Limit::perMinute($perIp)->by($name.':ip:'.$request->ip())->response($reply),
+                ];
+            });
+        }
+
         $this->routes(function () {
             Route::middleware('api')
                 ->prefix('api')

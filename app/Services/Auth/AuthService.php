@@ -85,18 +85,21 @@ class AuthService
         /** @var User $user */
         $user = auth()->user();
 
-        if (! empty($data['password'])) {
-            if (! Hash::check((string) ($data['current_password'] ?? ''), $user->password)) {
-                throw ValidationException::withMessages([
-                    'current_password' => [__('messages.current_password_invalid')],
-                ]);
-            }
-            $user->password = $data['password'];
-        }
-
         $uploaded = $avatarFile ? $this->uploads->upload($avatarFile, 'avatars') : null;
         try {
             DB::transaction(function () use ($user, $data, $uploaded) {
+                $user = User::lockForUpdate()->findOrFail($user->id);
+                if (! empty($data['password'])) {
+                    if (! Hash::check((string) ($data['current_password'] ?? ''), $user->password)) {
+                        throw ValidationException::withMessages(['current_password' => [__('messages.current_password_invalid')]]);
+                    }
+                    $user->password = $data['password'];
+                    $user->auth_version = (int) $user->auth_version + 1;
+                    $user->setRememberToken(Str::random(60));
+                }
+                if (! empty($data['password']) || $user->email !== $data['email']) {
+                    DB::table('password_reset_tokens')->whereIn('email', [$user->email, $data['email']])->delete();
+                }
                 $user->name = $data['name'];
                 $user->email = $data['email'];
                 $user->save();
@@ -132,59 +135,14 @@ class AuthService
         return $this->tokenPayload($token, $user);
     }
 
-    /**
-     * @return array{email: string, reset_token: string}|null
-     */
-    public function forgotPassword(string $email): ?array
+    public function forgotPassword(string $email): bool
     {
-        $user = User::query()->where('email', $email)->first();
-
-        if (! $user) {
-            return null;
-        }
-
-        $plainToken = Str::random(48);
-
-        DB::table('password_reset_tokens')->updateOrInsert(
-            ['email' => $user->email],
-            [
-                'token' => Hash::make($plainToken),
-                'created_at' => now(),
-            ]
-        );
-
-        return [
-            'email' => $user->email,
-            'reset_token' => $plainToken,
-        ];
+        return app(PasswordResetService::class)->requestLink($email);
     }
 
-    /**
-     * @return true|string Error translation key under auth.*
-     */
-    public function resetPassword(array $data): bool|string
+    public function resetPassword(#[\SensitiveParameter] array $data): bool|string
     {
-        $row = DB::table('password_reset_tokens')
-            ->where('email', $data['email'])
-            ->first();
-
-        if (! $row || ! Hash::check($data['token'], $row->token)) {
-            return 'reset_invalid';
-        }
-
-        if ($row->created_at && now()->diffInMinutes($row->created_at, true) > 60) {
-            DB::table('password_reset_tokens')->where('email', $data['email'])->delete();
-
-            return 'reset_expired';
-        }
-
-        $user = User::query()->where('email', $data['email'])->firstOrFail();
-        $user->password = $data['password'];
-        $user->save();
-
-        DB::table('password_reset_tokens')->where('email', $data['email'])->delete();
-
-        return true;
+        return app(PasswordResetService::class)->reset($data) ? true : 'reset_invalid';
     }
 
     /**

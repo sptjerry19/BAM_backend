@@ -17,7 +17,7 @@ class StoreOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'member_id' => 'nullable|string|exists:members,id',
+            'member_id' => 'prohibited',
             'customer_name' => 'required|string|max:120',
             'customer_phone' => 'required|string|max:32',
             'customer_email' => 'required|email|max:255',

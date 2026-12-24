@@ -35,6 +35,7 @@ return [
     'booking_too_short' => 'Vui lòng chọn tối thiểu :hours giờ.',
 
     'validation' => [
+        'prohibited' => 'Không được gửi :attribute; hệ thống xác định từ phiên đăng nhập.',
         'uuid' => ':attribute không đúng định dạng mã định danh.',
         'url' => ':attribute phải là liên kết HTTP hoặc HTTPS hợp lệ.',
         'alpha_dash' => ':attribute chỉ được chứa chữ, số, dấu gạch ngang và gạch dưới.',

@@ -30,7 +30,7 @@ class OrderService
         $status = $data['status'] ?? 'pending';
 
         return Order::create([
-            'member_id' => $data['member_id'] ?? null,
+            'member_id' => auth('api')->user()?->member_id,
             'customer_name' => $data['customer_name'],
             'customer_phone' => $data['customer_phone'],
             'customer_email' => $data['customer_email'],

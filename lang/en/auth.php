@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'reset_mail_ignore' => 'If you did not request this, you can ignore this email.',
+    'reset_mail_expiry' => 'This link expires in :minutes minutes and can only be used once.',
+    'reset_mail_action' => 'Reset password',
+    'reset_mail_intro' => 'You received this email because a password reset was requested for your account.',
+    'reset_mail_subject' => 'Reset your JBadminton password',
+    'throttled' => 'Too many attempts. Please wait before trying again.',
+    'reset_unavailable' => 'Recovery is temporarily unavailable. Please try again later.',
     'validation' => [
         'name_required' => 'The name field is required.',
         'name_string' => 'The name must be a string.',
@@ -22,8 +29,8 @@ return [
     'unauthorized' => 'Unauthorized.',
     'forbidden' => 'You do not have permission to perform this action.',
     'email_not_found' => 'No account found with this email.',
-    'forgot_success' => 'Password reset code has been created.',
+    'forgot_success' => 'If this email is registered, a password reset link will be sent to its inbox.',
     'reset_success' => 'Password has been reset successfully.',
-    'reset_invalid' => 'Invalid password reset token.',
+    'reset_invalid' => 'This reset link is invalid or expired. Please request a new link.',
     'reset_expired' => 'Password reset token has expired.',
 ];
