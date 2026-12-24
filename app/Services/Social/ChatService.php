@@ -52,7 +52,8 @@ class ChatService
 
         return ['id' => $c->id, 'status' => $c->status, 'requested_by' => $c->requested_by,
             'peer' => ['id' => $peerId, 'name' => $peer->name, 'avatar' => $peer->member?->avatar],
-            'blocked' => $blocked, 'my_read_id' => $read[$user] ?? 0,
+            // Only the one who blocked is told who did it.
+            'blocked' => $blocked, 'blocked_by_me' => $blocked && DB::table('user_blocks')->where('user_id', $user)->where('target_id', $peerId)->exists(), 'my_read_id' => $read[$user] ?? 0,
             'peer_read_id' => $read[$peerId] ?? 0,
             'unread' => $blocked ? 0 : DB::table('messages')->where('conversation_id', $c->id)->where('user_id', '!=', $user)->where('id', '>', $read[$user] ?? 0)->count()];
     }

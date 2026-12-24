@@ -217,7 +217,9 @@ class ChannelTest extends TestCase
         $send()->assertForbidden();
         $this->assertSame([1, $before], [DB::table('messages')->count(), DB::table('social_outbox')->count()]);
         $this->asUser($this->b)->getJson('/api/me/social-counts')->assertJsonPath('data.messages', 0);
-        $this->getJson('/api/conversations')->assertJsonPath('data.data.0.blocked', true)->assertJsonPath('data.data.0.unread', 0);
+        $this->getJson('/api/conversations')->assertJsonPath('data.data.0.blocked', true)->assertJsonPath('data.data.0.blocked_by_me', true)->assertJsonPath('data.data.0.unread', 0);
+        $this->asUser($this->a)->getJson('/api/conversations')->assertJsonPath('data.data.0.blocked', true)->assertJsonPath('data.data.0.blocked_by_me', false);
+        $this->asUser($this->b);
         $this->postJson('/api/profiles/'.$this->a->id.'/relationship', ['action' => 'unblock'])->assertOk();
         $this->getJson('/api/me/social-counts')->assertJsonPath('data.messages', 1);
     }
