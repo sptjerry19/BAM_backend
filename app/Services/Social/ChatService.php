@@ -48,12 +48,13 @@ class ChatService
         $peerId = $c->user_low === $user ? $c->user_high : $c->user_low;
         $peer = User::with('member')->findOrFail($peerId);
         $read = DB::table('conversation_participants')->where('conversation_id', $c->id)->pluck('last_read_id', 'user_id');
+        $blocked = $this->visibility->blocked($user, $peerId);
 
         return ['id' => $c->id, 'status' => $c->status, 'requested_by' => $c->requested_by,
             'peer' => ['id' => $peerId, 'name' => $peer->name, 'avatar' => $peer->member?->avatar],
-            'blocked' => $this->visibility->blocked($user, $peerId), 'my_read_id' => $read[$user] ?? 0,
+            'blocked' => $blocked, 'my_read_id' => $read[$user] ?? 0,
             'peer_read_id' => $read[$peerId] ?? 0,
-            'unread' => DB::table('messages')->where('conversation_id', $c->id)->where('user_id', '!=', $user)->where('id', '>', $read[$user] ?? 0)->count()];
+            'unread' => $blocked ? 0 : DB::table('messages')->where('conversation_id', $c->id)->where('user_id', '!=', $user)->where('id', '>', $read[$user] ?? 0)->count()];
     }
 
     public function conversations(array $filters): array

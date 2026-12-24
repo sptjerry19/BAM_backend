@@ -172,7 +172,9 @@ class RelationshipService
                     ->orWhereIn('subject_id', app(PostService::class)->query($user)->select('posts.id'));
             })->count();
         $messages = DB::table('messages')->join('conversation_participants as p', 'p.conversation_id', '=', 'messages.conversation_id')
-            ->where('p.user_id', $user)->where('messages.user_id', '!=', $user)->whereColumn('messages.id', '>', 'p.last_read_id')->count();
+            ->where('p.user_id', $user)->where('messages.user_id', '!=', $user)->whereColumn('messages.id', '>', 'p.last_read_id');
+        // Somebody blocked leaves no notice, also not of what they sent before.
+        $messages = $this->visibility->scopePeople($messages, $user, 'messages.user_id')->count();
 
         return ['notifications' => $notices, 'messages' => $messages];
     }

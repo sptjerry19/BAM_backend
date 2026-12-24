@@ -2,6 +2,7 @@
 
 return [
     'social_content_required' => 'Please enter content or attach media.',
+    'badminton_chat_too_fast' => 'You are sending messages too quickly. Wait :seconds seconds.',
     'cr_lap_required' => 'Complete one lap before building a level 3 house.',
     'cr_invalid_stake' => 'The stake must be less than starting capital.',
     'cr_action_unavailable' => 'This action is not available now.',

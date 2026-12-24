@@ -2,6 +2,7 @@
 
 return [
     'social_content_required' => 'Vui lòng nhập nội dung hoặc thêm ảnh.',
+    'badminton_chat_too_fast' => 'Bạn nhắn nhanh quá, đợi :seconds giây.',
     'cr_lap_required' => 'Cần hoàn thành một vòng trước khi xây nhà cấp 3.',
     'cr_invalid_stake' => 'Tiền cược phải nhỏ hơn vốn ban đầu.',
     'cr_action_unavailable' => 'Không thể thực hiện lựa chọn này vào lúc này.',
