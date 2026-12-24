@@ -6,6 +6,7 @@ use App\Models\Member;
 use App\Models\User;
 use App\Services\Badminton\GameProfile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /** Game profile, finding friends, blocking and presence. Two requests at the same moment need MySQL and are checked in the game repository (evidence D02). */
@@ -38,7 +39,7 @@ class PlayerTest extends TestCase
         return $this->withToken(auth('api')->login($user));
     }
 
-    private function relate(User $from, User $to, string $action): \Illuminate\Testing\TestResponse
+    private function relate(User $from, User $to, string $action): TestResponse
     {
         return $this->asUser($from)->postJson("/api/profiles/{$to->id}/relationship", ['action' => $action]);
     }
