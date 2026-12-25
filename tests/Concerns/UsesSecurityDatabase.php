@@ -21,7 +21,7 @@ trait UsesSecurityDatabase
             '2026_12_06_100000_add_auth_version_to_users_table', '2024_01_01_000001_create_courts_table',
             '2024_01_01_000002_create_products_table', '2024_01_01_000007_create_member_equipments_table',
             '2024_01_01_000005_create_orders_table', '2026_08_16_040000_add_checkout_fields_to_orders_table',
-            '2024_01_01_000004_create_bookings_table', '2026_08_17_170000_add_slot_and_checkout_fields_to_bookings_table',
+            '2026_12_26_100000_add_handling_to_orders_table', '2024_01_01_000004_create_bookings_table', '2026_08_17_170000_add_slot_and_checkout_fields_to_bookings_table',
             '2026_10_31_100000_create_social_profile_tables',
         ] as $migration) {
             (require database_path('migrations/'.$migration.'.php'))->up();

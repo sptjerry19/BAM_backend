@@ -24,8 +24,8 @@ class StoreOrderRequest extends FormRequest
             'shipping_address' => 'required|string|max:500',
             'note' => 'nullable|string|max:1000',
             'payment_method' => 'required|in:cod,bank,apple_pay,momo',
-            'items' => 'required|array|min:1',
-            'items.*.product_id' => 'required|string|exists:products,id',
+            'items' => 'required|array|min:1|max:'.config('orders.max_products'),
+            'items.*.product_id' => 'required|integer|exists:products,id',
             'items.*.qty' => 'required|integer|min:1',
         ];
     }

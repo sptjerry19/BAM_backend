@@ -21,6 +21,7 @@ class Kernel extends ConsoleKernel
 
         if (in_array($scope, ['all', 'social'], true)) {
             $this->scheduleSocial($schedule);
+            $schedule->command('orders:cancel-expired')->everyFiveMinutes()->withoutOverlapping(10);
         }
 
         if (in_array($scope, ['all', 'content'], true) && config('content-studio.enabled')) {

@@ -110,6 +110,8 @@ Route::group([
         // Admin only — write / manage
         Route::middleware('admin')->group(function () {
             Route::get('/stats', [StatsController::class, 'index']);
+            Route::get('/orders', [OrderController::class, 'index']);
+            Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->whereNumber('order');
             Route::post('/uploads', [UploadController::class, 'store']);
             Route::get('/members', [MemberController::class, 'index']);
             Route::patch('/members/{member}/status', [MemberController::class, 'updateStatus']);
