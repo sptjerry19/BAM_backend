@@ -31,6 +31,7 @@ return [
     'upload_s3_credentials_missing' => 'Thiếu cấu hình AWS S3 (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_BUCKET).',
     'category_in_use' => 'Không thể xóa danh mục đang có bài viết.',
     'court_closed' => 'Cụm sân đang đóng cửa.',
+    'out_of_stock' => 'Sản phẩm không còn đủ hàng.',
     'slot_locked' => 'Khung giờ này không còn đặt được.',
     'booking_overlap' => 'Khung giờ đã có người đặt.',
     'booking_too_short' => 'Vui lòng chọn tối thiểu :hours giờ.',

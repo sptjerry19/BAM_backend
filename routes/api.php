@@ -55,7 +55,7 @@ Route::group([
     });
 
     // Guest checkout allowed; the authenticated identity is resolved server-side.
-    Route::post('/orders', [OrderController::class, 'store']);
+    Route::post('/orders', [OrderController::class, 'store'])->middleware('throttle:checkout-order');
 
     Route::get('/rankings', [RankingController::class, 'index']);
     Route::get('/athletes/{athlete}', [RankingController::class, 'show']);
@@ -105,7 +105,7 @@ Route::group([
         Route::delete('/members/{member}/equipment/{product}', [MemberController::class, 'detachEquipment']);
         Route::delete('/custom-equipments/{id}', [MemberEquipmentController::class, 'destroy']);
 
-        Route::post('/bookings', [BookingController::class, 'store']);
+        Route::post('/bookings', [BookingController::class, 'store'])->middleware('throttle:checkout-booking');
 
         // Admin only — write / manage
         Route::middleware('admin')->group(function () {

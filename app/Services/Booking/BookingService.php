@@ -54,7 +54,6 @@ class BookingService
      */
     public function create(array $data): array
     {
-        $court = Court::findOrFail($data['court_id']);
         $slots = array_values($data['slots'] ?? []);
 
         if ($slots === []) {
@@ -69,17 +68,17 @@ class BookingService
             $memberId = null;
         }
 
-        $created = DB::transaction(function () use ($court, $data, $slots, $status, $memberId) {
+        [$court, $created] = DB::transaction(function () use ($data, $slots, $status, $memberId) {
+            // Locked even when the court has no bookings yet: requests for one court are checked one after another.
+            $court = Court::query()->whereKey($data['court_id'])->lockForUpdate()->firstOrFail();
+            $rows = [];
             foreach ($slots as $index => $slot) {
                 $this->assertBookable($court, array_merge($data, [
                     'court_number' => $slot['court_number'],
                     'start_time' => $slot['start_time'],
                     'hours' => $slot['hours'],
                 ]), 'slots.'.$index);
-            }
-
-            $rows = [];
-            foreach ($slots as $slot) {
+                // Written before the next slot is checked, so slots of one request cannot overlap either.
                 $hours = (float) $slot['hours'];
                 $rows[] = Booking::create([
                     'court_id' => $court->id,
@@ -98,7 +97,7 @@ class BookingService
                 ])->load(['court', 'member']);
             }
 
-            return $rows;
+            return [$court, $rows];
         });
 
         $numbers = array_map(fn (Booking $b) => (int) $b->court_number, $created);

@@ -40,6 +40,9 @@ class RouteServiceProvider extends ServiceProvider
             });
         }
 
+        RateLimiter::for('checkout-order', fn (Request $request) => Limit::perMinute(10)->by('checkout-order:'.$request->ip())->response($reply));
+        RateLimiter::for('checkout-booking', fn (Request $request) => Limit::perMinute(8)->by('checkout-booking:'.($request->user('api')?->id ?: $request->ip()))->response($reply));
+
         $this->routes(function () {
             Route::middleware('api')
                 ->prefix('api')

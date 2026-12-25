@@ -31,6 +31,7 @@ return [
     'upload_s3_credentials_missing' => 'Missing AWS S3 credentials (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_BUCKET).',
     'category_in_use' => 'Cannot delete a category that still has articles.',
     'court_closed' => 'This venue is closed.',
+    'out_of_stock' => 'Not enough of this product in stock.',
     'slot_locked' => 'This time slot is not available.',
     'booking_overlap' => 'That time range is already booked.',
     'booking_too_short' => 'Please select at least :hours hours.',

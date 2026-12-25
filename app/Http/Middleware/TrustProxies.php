@@ -8,21 +8,18 @@ use Illuminate\Http\Request;
 class TrustProxies extends Middleware
 {
     /**
-     * The trusted proxies for this application.
+     * The site's own nginx and tunnel containers. The nearest address outside these is the visitor, as Cloudflare saw
+     * them; without this every visitor has the address of a container and all share one rate limit.
      *
      * @var array<int, string>|string|null
      */
-    protected $proxies;
+    protected $proxies = ['127.0.0.1', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'];
 
     /**
-     * The headers that should be used to detect proxies.
+     * Only the address: the containers pass X-Forwarded-Host on as the visitor sent it, so it must not be believed.
      *
      * @var int
      */
     protected $headers =
-        Request::HEADER_X_FORWARDED_FOR |
-        Request::HEADER_X_FORWARDED_HOST |
-        Request::HEADER_X_FORWARDED_PORT |
-        Request::HEADER_X_FORWARDED_PROTO |
-        Request::HEADER_X_FORWARDED_AWS_ELB;
+        Request::HEADER_X_FORWARDED_FOR;
 }
