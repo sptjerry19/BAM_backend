@@ -28,8 +28,9 @@ class Wallet
      */
     public function change(int $user, Closure $work): mixed
     {
-        // Before the transaction: inside it, two first visits would share a lock on the row and then block each other.
-        DB::table('badminton_wallets')->insertOrIgnore(['user_id' => $user, 'created_at' => now(), 'updated_at' => now()]);
+        // Before the main transaction: inside it, two first visits would share a lock on the row and then block each other.
+        // In one of its own, because MySQL can still pick this insert as the victim of a deadlock, and only a transaction is tried again.
+        DB::transaction(fn () => DB::table('badminton_wallets')->insertOrIgnore(['user_id' => $user, 'created_at' => now(), 'updated_at' => now()]), 3);
 
         return DB::transaction(function () use ($user, $work) {
             $wallet = DB::table('badminton_wallets')->where('user_id', $user)->lockForUpdate()->first();
