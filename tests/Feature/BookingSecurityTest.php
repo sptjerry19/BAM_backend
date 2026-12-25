@@ -64,6 +64,19 @@ class BookingSecurityTest extends TestCase
         $this->assertDatabaseCount('bookings', 2);
     }
 
+    public function test_the_date_is_accepted_in_one_form_only(): void
+    {
+        // Another way to write the same day was not recognised as taken, and the court could be booked twice.
+        $this->signIn();
+        $this->postJson('/api/bookings', $this->payload())->assertCreated();
+        $day = now('Asia/Ho_Chi_Minh')->addWeek();
+        foreach (['j F Y', 'd-m-Y', 'm/d/Y', 'Y/m/d'] as $format) {
+            $this->postJson('/api/bookings', ['booking_date' => $day->format($format)] + $this->payload())
+                ->assertUnprocessable()->assertJsonValidationErrors('booking_date');
+        }
+        $this->assertDatabaseCount('bookings', 1);
+    }
+
     public function test_overlapping_slots_in_one_request_roll_back_entire_booking(): void
     {
         $this->signIn();
