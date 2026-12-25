@@ -57,9 +57,18 @@ class ProductService
         $search = trim((string) ($filters['search'] ?? ''));
         $category = ! empty($filters['category']) ? (string) $filters['category'] : null;
 
-        if ($search !== '' && $this->openSearchEnabled()) {
+        $minPrice = isset($filters['min_price']) ? (int) $filters['min_price'] : null;
+        $maxPrice = isset($filters['max_price']) ? (int) $filters['max_price'] : null;
+        $hot = isset($filters['hot']) ? (bool) $filters['hot'] : null;
+        $onSale = isset($filters['on_sale']) ? (bool) $filters['on_sale'] : null;
+        $sort = $filters['sort'] ?? null;
+        $hasExtraFilters = $minPrice !== null || $maxPrice !== null || $hot !== null || $onSale !== null;
+
+        // The search index has no original_price; use SQL for promotion filters
+        // so matching rows and total counts always agree.
+        if ($search !== '' && $onSale === null && $this->openSearchEnabled()) {
             try {
-                return $this->listViaOpenSearch($search, $category, $perPage, $page);
+                return $this->listViaOpenSearch($search, $category, $perPage, $page, $minPrice, $maxPrice, $hot, $sort);
             } catch (Throwable $e) {
                 // A degraded search beats a broken catalog page.
                 Log::warning('Elasticsearch product search failed, falling back to MySQL', [
@@ -83,9 +92,33 @@ class ProductService
         }
 
         // Stable order → PK/index friendly; avoids filesort on large catalogs.
+        if ($minPrice !== null) {
+            $query->where('price', '>=', $minPrice);
+        }
+        if ($maxPrice !== null) {
+            $query->where('price', '<=', $maxPrice);
+        }
+        if ($hot !== null) {
+            $query->where('featured', $hot);
+        }
+        if ($onSale === true) {
+            $query->whereColumn('original_price', '>', 'price');
+        } elseif ($onSale === false) {
+            $query->where(function (Builder $q) {
+                $q->whereNull('original_price')->orWhereColumn('original_price', '<=', 'price');
+            });
+        }
+
+        match ($sort) {
+            'price_asc' => $query->orderBy('price'),
+            'price_desc' => $query->orderByDesc('price'),
+            'hot' => $query->orderByDesc('featured')->orderByDesc('sold_count'),
+            'bestselling' => $query->orderByDesc('sold_count'),
+            default => null,
+        };
         $query->orderByDesc('id');
 
-        $total = $this->resolveListTotal(clone $query, $search, $category);
+        $total = $this->resolveListTotal(clone $query, $search, $category, $hasExtraFilters);
 
         $items = $query->forPage($page, $perPage)->get();
 
@@ -112,17 +145,22 @@ class ProductService
         string $search,
         ?string $category,
         int $perPage,
-        int $page
+        int $page,
+        ?int $minPrice,
+        ?int $maxPrice,
+        ?bool $hot,
+        ?string $sort
     ): LengthAwarePaginator {
         $page = min($page, max(1, intdiv(self::SEARCH_RESULT_CAP, $perPage)));
 
-        $builder = Product::search($search, function ($client, $body) use ($search, $category) {
+        $builder = Product::search($search, function ($client, $body) use ($search, $category, $minPrice, $maxPrice, $hot, $sort) {
             $window = $body->toArray();
 
             return $client->search([
                 'index' => (new Product)->searchableAs(),
                 'body' => array_filter([
-                    'query' => $this->searchQuery($search, $category),
+                    'query' => $this->searchQuery($search, $category, $minPrice, $maxPrice, $hot),
+                    'sort' => $this->searchSort($sort),
                     'track_total_hits' => self::SEARCH_RESULT_CAP,
                     'from' => $window['from'] ?? null,
                     'size' => $window['size'] ?? null,
@@ -142,7 +180,7 @@ class ProductService
      *
      * @return array<string, mixed>
      */
-    private function searchQuery(string $search, ?string $category): array
+    private function searchQuery(string $search, ?string $category, ?int $minPrice, ?int $maxPrice, ?bool $hot): array
     {
         $bool = [
             'should' => [
@@ -169,7 +207,14 @@ class ProductService
         ];
 
         if ($category !== null) {
-            $bool['filter'] = [['term' => ['category' => $category]]];
+            $bool['filter'][] = ['term' => ['category' => $category]];
+        }
+        $range = array_filter(['gte' => $minPrice, 'lte' => $maxPrice], static fn ($value) => $value !== null);
+        if ($range !== []) {
+            $bool['filter'][] = ['range' => ['price' => $range]];
+        }
+        if ($hot !== null) {
+            $bool['filter'][] = ['term' => ['featured' => $hot]];
         }
 
         return [
@@ -191,12 +236,23 @@ class ProductService
         ];
     }
 
-    /**
-     * COUNT(*) on full table is expensive; cache when filters are stable (no free-text search).
-     */
-    private function resolveListTotal(Builder $query, string $search, ?string $category): int
+    private function searchSort(?string $sort): ?array
     {
-        if ($search !== '') {
+        return match ($sort) {
+            'price_asc' => [['price' => 'asc'], ['id' => 'desc']],
+            'price_desc' => [['price' => 'desc'], ['id' => 'desc']],
+            'hot' => [['featured' => 'desc'], ['sold_count' => 'desc'], ['id' => 'desc']],
+            'bestselling' => [['sold_count' => 'desc'], ['id' => 'desc']],
+            default => null,
+        };
+    }
+
+    /**
+     * COUNT(*) on full table is expensive; cache only the existing stable category counts.
+     */
+    private function resolveListTotal(Builder $query, string $search, ?string $category, bool $hasExtraFilters = false): int
+    {
+        if ($search !== '' || $hasExtraFilters) {
             return (int) $query->toBase()->getCountForPagination();
         }
 
