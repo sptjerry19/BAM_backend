@@ -59,6 +59,11 @@ class ContentItem extends Model
         return $this->hasMany(ContentAsset::class, 'content_item_id');
     }
 
+    public function publications(): HasMany
+    {
+        return $this->hasMany(ContentPublication::class, 'content_item_id');
+    }
+
     public function runs(): HasMany
     {
         return $this->hasMany(ContentPipelineRun::class, 'content_item_id');

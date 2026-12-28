@@ -34,6 +34,8 @@ Route::group([
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
     Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+    // Outside auth:api because the token being renewed may already have expired.
+    Route::post('/refresh', [AuthController::class, 'refresh']);
 
     Route::group(['prefix' => 'products'], function () {
         Route::get('/', [ProductController::class, 'index']);
@@ -87,7 +89,6 @@ Route::group([
     // Authenticated member actions
     Route::group(['middleware' => 'auth:api'], function () {
         Route::post('/logout', [AuthController::class, 'logout']);
-        Route::post('/refresh', [AuthController::class, 'refresh']);
         Route::get('/me', [AuthController::class, 'me']);
         Route::match(['put', 'post'], '/me', [AuthController::class, 'update']);
         Route::get('/me/game-progress', [GameProgressController::class, 'show']);

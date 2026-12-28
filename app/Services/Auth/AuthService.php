@@ -2,14 +2,17 @@
 
 namespace App\Services\Auth;
 
+use App\Mail\PasswordResetCode;
 use App\Models\Member;
 use App\Models\User;
 use App\Services\Storage\FileUploadService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Tymon\JWTAuth\Exceptions\JWTException;
 
 class AuthService
 {
@@ -117,46 +120,71 @@ class AuthService
 
     public function logout(): void
     {
-        auth()->logout();
+        // Forever: the refresh grace period must not keep a signed-out token alive.
+        auth()->logout(true);
     }
 
     /**
-     * @return array{access_token: string, token_type: string, expires_in: int, user: array}
+     * Renew a session. Also accepts an expired token inside jwt.refresh_ttl, so closing the tab
+     * does not sign the user out.
+     *
+     * @return array{access_token: string, token_type: string, expires_in: int, user: array}|null
      */
-    public function refresh(): array
+    public function refresh(): ?array
     {
-        /** @var User $user */
-        $user = auth()->user();
-        $token = auth()->refresh();
+        try {
+            $token = auth()->refresh();
+            /** @var User|null $user */
+            $user = auth()->setToken($token)->user();
+        } catch (JWTException) {
+            return null;
+        }
+
+        if (! $user || ($user->member && $user->member->status !== 'active')) {
+            auth()->logout(true);
+
+            return null;
+        }
 
         return $this->tokenPayload($token, $user);
     }
 
     /**
-     * @return array{email: string, reset_token: string}|null
+     * Mail a reset code. Runs after the response is sent, so neither the answer nor its timing
+     * tells the caller whether the account exists.
      */
-    public function forgotPassword(string $email): ?array
+    public function forgotPassword(string $email): void
+    {
+        dispatch(function () use ($email) {
+            app(self::class)->mailResetCode($email);
+        })->afterResponse();
+    }
+
+    public function mailResetCode(string $email): void
     {
         $user = User::query()->where('email', $email)->first();
-
         if (! $user) {
-            return null;
+            return;
         }
 
-        $plainToken = Str::random(48);
+        $codes = DB::table('password_reset_tokens')->where('email', $user->email);
+        $seconds = config('auth.passwords.users.throttle');
+        if ((clone $codes)->where('created_at', '>', now()->subSeconds($seconds))->exists()) {
+            return;
+        }
 
+        $code = Str::random(48);
         DB::table('password_reset_tokens')->updateOrInsert(
             ['email' => $user->email],
-            [
-                'token' => Hash::make($plainToken),
-                'created_at' => now(),
-            ]
+            ['token' => Hash::make($code), 'created_at' => now()]
         );
 
-        return [
-            'email' => $user->email,
-            'reset_token' => $plainToken,
-        ];
+        try {
+            Mail::to($user->email)->send(new PasswordResetCode($code));
+        } catch (\Throwable $e) {
+            report($e);
+            $codes->delete();
+        }
     }
 
     /**

@@ -60,18 +60,16 @@ class AuthController extends Controller
 
     public function refresh(): JsonResponse
     {
-        return $this->success($this->auth->refresh());
+        $payload = $this->auth->refresh();
+
+        return $payload ? $this->success($payload) : $this->error(__('auth.unauthorized'), 401);
     }
 
     public function forgotPassword(ForgotPasswordRequest $request): JsonResponse
     {
-        $result = $this->auth->forgotPassword($request->validated()['email']);
+        $this->auth->forgotPassword($request->validated()['email']);
 
-        if (! $result) {
-            return $this->error(__('auth.email_not_found'), 404);
-        }
-
-        return $this->success($result, __('auth.forgot_success'));
+        return $this->success(null, __('auth.forgot_success'));
     }
 
     public function resetPassword(ResetPasswordRequest $request): JsonResponse
