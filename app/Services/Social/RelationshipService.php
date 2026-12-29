@@ -170,7 +170,11 @@ class RelationshipService
             ->whereNotIn('actor_id', DB::table('user_blocks')->where('target_id', $user)->select('user_id'))
             ->where(function ($q) use ($user) {
                 $q->whereNotIn('type', ['reaction', 'comment', 'tag'])
-                    ->orWhereIn('subject_id', app(PostService::class)->query($user)->select('posts.id'));
+                    ->orWhereIn('subject_id', $this->visibility->scope(
+                        DB::table('posts')->whereNull('deleted_at')->where(fn ($posts) => $posts
+                            ->whereNull('archived_at')->orWhere('posts.user_id', $user)),
+                        $user
+                    )->select('posts.id'));
             })->count();
         $messages = DB::table('messages')->join('conversation_participants as p', 'p.conversation_id', '=', 'messages.conversation_id')
             ->where('p.user_id', $user)->where('messages.user_id', '!=', $user)->whereColumn('messages.id', '>', 'p.last_read_id');
