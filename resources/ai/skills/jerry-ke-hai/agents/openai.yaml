@@ -1,0 +1,4 @@
+interface:
+  display_name: "Jerry Kể Hài"
+  short_description: "Kể chuyện sân cầu tự trào, căn giọng và nhịp gây cười"
+  default_prompt: "Dùng $jerry-ke-hai cùng $jerry-net-hai chọn bối cảnh và diễn viên theo mã. Hải Đăng kể nhanh, mỗi nhân vật một giọng. So giọng A/B, kiểm chuyển động, cảnh, phim, ảnh bìa và POST.md."

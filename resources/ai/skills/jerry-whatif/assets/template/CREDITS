@@ -1,0 +1,8 @@
+{{TITLE}} (Jerry Badminton, series "Nếu như…")
+
+Hình: vẽ bằng code trong dự án này; nhân vật Jerry và Bạn sân là thiết kế của kênh. Không dùng ảnh, clip hay ảnh AI.
+Nhạc và tiếng động: tổng hợp bằng code (audio.py, mix.py), dùng core/audio/sfx.py của Lemo-Opuscar (mã MIT).
+Giọng đọc: Microsoft Edge TTS, vi-VN-NamMinhNeural, qua gói edge-tts. Điều khoản của Microsoft áp dụng khi dùng thương mại.
+Chữ: Be Vietnam Pro, SIL Open Font License 1.1 (fonts/OFL.txt), https://github.com/google/fonts/tree/main/ofl/bevietnampro
+Dựng hình: Lemo-Opuscar, https://github.com/lemomo-ai/lemo-opuscar
+Số liệu: xem FACTS.md

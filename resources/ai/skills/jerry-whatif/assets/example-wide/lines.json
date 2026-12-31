@@ -1,0 +1,453 @@
+[
+ {
+  "id": "a1",
+  "text": "Cả thế giới đang xem trực tiếp."
+ },
+ {
+  "id": "a2",
+  "text": "Một kèo cầu Chủ nhật. Ở sân phường bạn."
+ },
+ {
+  "id": "a3",
+  "text": "Trong két sắt là quả cầu cuối cùng trên Trái Đất."
+ },
+ {
+  "id": "a4",
+  "text": "Bạn phát cầu."
+ },
+ {
+  "id": "a5",
+  "text": "Một chiếc lông vừa rụng.",
+  "rate": "+6%"
+ },
+ {
+  "id": "a6",
+  "text": "Và tám tỷ người vừa nhìn nó rơi.",
+  "rate": "+10%"
+ },
+ {
+  "id": "t1",
+  "text": "Nếu cả thế giới chỉ còn một quả cầu?",
+  "rate": "+8%"
+ },
+ {
+  "id": "a7",
+  "text": "Để hiểu chuyện này, quay lại một tuần trước."
+ },
+ {
+  "id": "b1",
+  "text": "Tối thứ Ba. Kèo quen."
+ },
+ {
+  "id": "b2",
+  "text": "Bạn mở một ống cầu mười hai quả."
+ },
+ {
+  "id": "b3",
+  "text": "Pha thứ ba, một chiếc lông gãy."
+ },
+ {
+  "id": "b4",
+  "text": "Bạn ném quả cầu vào thùng. Mở quả mới."
+ },
+ {
+  "id": "b5",
+  "text": "Không ai nghĩ gì."
+ },
+ {
+  "id": "b6",
+  "text": "Nhưng nhìn kỹ quả cầu này đi.",
+  "rate": "+10%"
+ },
+ {
+  "id": "b7",
+  "text": "Mười sáu chiếc lông."
+ },
+ {
+  "id": "b8",
+  "text": "Mỗi chiếc dài sáu tới bảy phân."
+ },
+ {
+  "id": "b9",
+  "text": "Cả quả nặng chưa tới sáu gam."
+ },
+ {
+  "id": "b10",
+  "text": "Lông của một quả phải lấy cùng một bên cánh."
+ },
+ {
+  "id": "b11",
+  "text": "Nên một quả cầu cần lông của hơn một con ngỗng."
+ },
+ {
+  "id": "b12",
+  "text": "Vậy mà một tối, bạn dùng hết nửa ống."
+ },
+ {
+  "id": "b13",
+  "text": "Cả phường. Cả nước. Cả thế giới. Tối nào cũng vậy."
+ },
+ {
+  "id": "b14",
+  "text": "Quả cầu là thứ mình ít để ý nhất trên sân."
+ },
+ {
+  "id": "b15",
+  "text": "Hôm đó, bạn nhét một quả còn tốt vào ngăn túi."
+ },
+ {
+  "id": "b16",
+  "text": "Rồi quên mất.",
+  "rate": "+6%"
+ },
+ {
+  "id": "c1",
+  "text": "Sáng hôm sau, bạn ra cửa hàng mua cầu."
+ },
+ {
+  "id": "c2",
+  "text": "Ống nào cũng rỗng."
+ },
+ {
+  "id": "c3",
+  "text": "Chú bán hàng lắc từng ống. Chỉ nghe tiếng gió."
+ },
+ {
+  "id": "c4",
+  "text": "Thùng cầu hỏng ở sân cũng rỗng."
+ },
+ {
+  "id": "c5",
+  "text": "Ti vi báo: đêm qua, mọi quả cầu lông trên Trái Đất đã biến mất."
+ },
+ {
+  "id": "c6",
+  "text": "Không ai biết vì sao."
+ },
+ {
+  "id": "c6a",
+  "text": "Giải đấu nào cũng hoãn."
+ },
+ {
+  "id": "c6b",
+  "text": "Cửa hàng cầu đóng cửa cả loạt."
+ },
+ {
+  "id": "c7",
+  "text": "Điện thoại rung. Bạn sân gọi."
+ },
+ {
+  "id": "c8",
+  "text": "Ê, nhà ông còn quả nào không?",
+  "rate": "+20%"
+ },
+ {
+  "id": "c9",
+  "text": "Bạn định nói không."
+ },
+ {
+  "id": "c10",
+  "text": "Rồi nhớ ra cái ngăn túi."
+ },
+ {
+  "id": "c11",
+  "text": "Quả cầu cuối cùng trên Trái Đất.",
+  "rate": "+6%"
+ },
+ {
+  "id": "c12",
+  "text": "Đang nằm trong túi vợt của bạn."
+ },
+ {
+  "id": "d1",
+  "text": "Tin lan nhanh hơn cú đập."
+ },
+ {
+  "id": "d2",
+  "text": "Trưa đó, người xếp hàng tới tận đầu ngõ."
+ },
+ {
+  "id": "d3",
+  "text": "Bà bán trà đá trả giá đầu tiên."
+ },
+ {
+  "id": "d4",
+  "text": "Một năm trà đá miễn phí."
+ },
+ {
+  "id": "d5",
+  "text": "Chú giữ xe đưa chìa khóa xe máy."
+ },
+ {
+  "id": "d6",
+  "text": "Một ông mặc vest đưa cả giấy tờ nhà."
+ },
+ {
+  "id": "d7",
+  "text": "Bạn lắc đầu."
+ },
+ {
+  "id": "d8",
+  "text": "Thế là người ta tự làm cầu."
+ },
+ {
+  "id": "d9",
+  "text": "Cầu túi ni lông."
+ },
+ {
+  "id": "d10",
+  "text": "Cầu lông gà."
+ },
+ {
+  "id": "d11",
+  "text": "Cầu nút chai cắm đũa."
+ },
+ {
+  "id": "d12",
+  "text": "Đánh lên, quả nào cũng lộn nhào rồi rơi như đá."
+ },
+ {
+  "id": "d13",
+  "text": "Hóa ra mười sáu chiếc lông làm hai việc."
+ },
+ {
+  "id": "d14",
+  "text": "Việc thứ nhất: lật đế cầu lên trước."
+ },
+ {
+  "id": "d15",
+  "text": "Đánh kiểu gì, đế cầu cũng quay về phía trước, rất nhanh."
+ },
+ {
+  "id": "d16",
+  "text": "Việc thứ hai: phanh."
+ },
+ {
+  "id": "d17",
+  "text": "Một cú đập bay hết chiều dài sân, mất hơn chín phần mười tốc độ."
+ },
+ {
+  "id": "d18",
+  "text": "Nhờ cái phanh đó, mới có bỏ nhỏ, có phông cầu, có cứu cầu."
+ },
+ {
+  "id": "d19",
+  "text": "Không có mười sáu chiếc lông, không có cầu lông."
+ },
+ {
+  "id": "e1",
+  "text": "Cả phường họp."
+ },
+ {
+  "id": "e2",
+  "text": "Luật mới của sân phường bạn."
+ },
+ {
+  "id": "e3",
+  "text": "Một. Cấm đập."
+ },
+ {
+  "id": "e4",
+  "text": "Hai. Cầu ở trong két sắt."
+ },
+ {
+  "id": "e5",
+  "text": "Ba. Chỉ người đeo găng trắng mới được cầm."
+ },
+ {
+  "id": "e6",
+  "text": "Người đó là bạn."
+ },
+ {
+  "id": "e7",
+  "text": "Các pha cầu dài ra."
+ },
+ {
+  "id": "e8",
+  "text": "Hai trăm lượt. Ba trăm lượt."
+ },
+ {
+  "id": "e9",
+  "text": "Ai cũng phông thật cao, thật nhẹ."
+ },
+ {
+  "id": "e10",
+  "text": "Không ai dám đánh mạnh."
+ },
+ {
+  "id": "e11",
+  "text": "Cầu lông thành môn lịch sự nhất thế giới."
+ },
+ {
+  "id": "e11a",
+  "text": "Khán giả ngủ gật."
+ },
+ {
+  "id": "e11b",
+  "text": "Có trận đánh tới sáng."
+ },
+ {
+  "id": "e12",
+  "text": "Rồi cả thế giới muốn xem."
+ },
+ {
+  "id": "e13",
+  "text": "Kèo Chủ nhật của bạn được truyền hình trực tiếp."
+ },
+ {
+  "id": "e14",
+  "text": "Và bạn biết pha đầu tiên đã ra sao rồi."
+ },
+ {
+  "id": "f1",
+  "text": "Pha thứ hai. Thêm một chiếc."
+ },
+ {
+  "id": "f2",
+  "text": "Pha thứ năm. Còn mười một."
+ },
+ {
+  "id": "f3",
+  "text": "Bạn đánh nhẹ hơn. Lông vẫn rụng."
+ },
+ {
+  "id": "f4",
+  "text": "Bạn sân bắt đầu run tay."
+ },
+ {
+  "id": "f4a",
+  "text": "Mỗi pha, cả sân nín thở."
+ },
+ {
+  "id": "f5",
+  "text": "Điểm quyết định."
+ },
+ {
+  "id": "f6",
+  "text": "Cầu bổng lên, ngay trước lưới."
+ },
+ {
+  "id": "f7",
+  "text": "Cú đập dễ nhất đời bạn sân."
+ },
+ {
+  "id": "f8",
+  "text": "Bạn sân giơ vợt."
+ },
+ {
+  "id": "f9",
+  "text": "Rồi chạm thật nhẹ.",
+  "rate": "+6%"
+ },
+ {
+  "id": "f10",
+  "text": "Còn hai chiếc."
+ },
+ {
+  "id": "f11",
+  "text": "Một."
+ },
+ {
+  "id": "f12",
+  "text": "Không còn chiếc nào.",
+  "rate": "+4%"
+ },
+ {
+  "id": "f13",
+  "text": "Bạn đã giữ quả cầu cuối cùng rất cẩn thận.",
+  "rate": "+6%"
+ },
+ {
+  "id": "f14",
+  "text": "Cẩn thận tới mức quên mất mình giữ nó để làm gì.",
+  "rate": "+6%"
+ },
+ {
+  "id": "g1",
+  "text": "Ba ngày sau, có tiếng gõ cửa."
+ },
+ {
+  "id": "g2",
+  "text": "Bà bán trà đá."
+ },
+ {
+  "id": "g3",
+  "text": "Bà đưa bạn một chiếc lông."
+ },
+ {
+  "id": "g4",
+  "text": "Bà nhặt nó ở pha đầu tiên."
+ },
+ {
+  "id": "g5",
+  "text": "Rồi thêm một người."
+ },
+ {
+  "id": "g6",
+  "text": "Thêm một người nữa."
+ },
+ {
+  "id": "g7",
+  "text": "Ai đứng xem hôm đó cũng giữ lại một chiếc."
+ },
+ {
+  "id": "g8",
+  "text": "Mười sáu."
+ },
+ {
+  "id": "g9",
+  "text": "Bạn và bạn sân ngồi cắm lại cả đêm."
+ },
+ {
+  "id": "g10",
+  "text": "Quả cầu méo. Lông mỗi chiếc một kiểu."
+ },
+ {
+  "id": "g10a",
+  "text": "Nó bay hơi lệch. Nhưng nó bay.",
+  "rate": "+10%"
+ },
+ {
+  "id": "g11",
+  "text": "Sáng ra, nắng lên."
+ },
+ {
+  "id": "g12",
+  "text": "Bạn phông một quả thật cao."
+ },
+ {
+  "id": "g13",
+  "text": "Bạn sân đập.",
+  "rate": "+0%"
+ },
+ {
+  "id": "g14",
+  "text": "Gãy ba chiếc lông. Cả sân cười."
+ },
+ {
+  "id": "g15",
+  "text": "Quả cầu sinh ra là để được đánh.",
+  "rate": "+6%"
+ },
+ {
+  "id": "h1",
+  "text": "Thế giới thật vẫn còn đủ cầu."
+ },
+ {
+  "id": "h2",
+  "text": "Nhưng tối thứ Ba tuần sau, bạn nhặt một chiếc lông gãy trên sàn."
+ },
+ {
+  "id": "h3",
+  "text": "Và nhìn ống cầu mười hai quả hơi khác một chút."
+ },
+ {
+  "id": "h3a",
+  "text": "Mười sáu chiếc lông. Hơn một con ngỗng. Một quả cầu.",
+  "rate": "+6%"
+ },
+ {
+  "id": "h4",
+  "text": "Còn bạn: quả cầu cuối cùng, đổi lấy căn nhà, hay giữ lại để đánh?"
+ }
+]
