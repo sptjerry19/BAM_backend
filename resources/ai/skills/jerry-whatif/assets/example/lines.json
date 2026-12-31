@@ -1,0 +1,19 @@
+[
+{"id": "a1", "text": "Đối thủ bật nhảy. Đập!", "rate": "+20%"},
+{"id": "a2", "text": "Bạn giơ vợt. Kịp rồi!", "rate": "+20%"},
+{"id": "a3", "text": "Ờ. Không kịp.", "rate": "+0%"},
+{"id": "b1", "text": "Nếu quả cầu không bao giờ chậm lại thì sao?"},
+{"id": "c1", "text": "Bình thường, cú đập rời vợt ở ba trăm cây số giờ."},
+{"id": "c2", "text": "Bay tới bạn, còn chưa tới bốn mươi."},
+{"id": "c3", "text": "Vì không khí phanh nó lại."},
+{"id": "c4", "text": "Giờ, bỏ cái phanh đó đi."},
+{"id": "d1", "text": "Ba trăm. Vẫn ba trăm."},
+{"id": "d2", "text": "Không phẩy mười hai giây là tới. Phản xạ của bạn cần gấp đôi."},
+{"id": "e1", "text": "Thôi thì phông cầu cho chắc."},
+{"id": "e2", "text": "Nó bay khỏi sân. Khỏi nhà thi đấu. Hơn hai trăm mét."},
+{"id": "f1", "text": "Không ai đỡ được ai. Mỗi điểm, đúng một cú."},
+{"id": "f2", "text": "Không còn pha cầu nào nữa.", "rate": "+6%"},
+{"id": "g1", "text": "Hóa ra, mười sáu chiếc lông này không làm quả cầu yếu đi.", "rate": "+10%"},
+{"id": "g2", "text": "Chúng để dành cho bạn một nhịp. Để đánh trả.", "rate": "+6%"},
+{"id": "h1", "text": "Còn nếu mất nhịp đó thật? Bạn đỡ, hay né?"}
+]

@@ -1,0 +1,149 @@
+<!doctype html><html lang="vi"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Jerry Badminton • Thư viện cảnh diễn</title>
+<style>
+@font-face{font-family:BVP;src:url("data:font/ttf;base64,@font@");font-weight:900}
+*{box-sizing:border-box}body{margin:0;background:#f5f2ea;color:#15273e;font:15px/1.45 Arial,sans-serif}
+header{height:70px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #15273e2b;margin:0 auto;width:min(1200px,94vw);gap:18px}
+.brand{font:900 21px BVP;display:flex;align-items:center;gap:11px;letter-spacing:-1px}.brand svg{width:42px;height:42px}header span{color:#355268;font-weight:bold}
+main{display:grid;grid-template-columns:minmax(280px,376px) minmax(0,1fr);gap:clamp(20px,4vw,60px);max-width:1200px;width:94vw;margin:26px auto}
+aside{align-self:start;position:sticky;top:14px}#stage{display:block;width:100%;height:auto;background:#11283c;border-radius:20px;box-shadow:0 5px 0 #102941}
+.controls{display:flex;gap:10px;align-items:center;margin:18px 0}input[type=range]{flex:1;min-width:20px;accent-color:#087e6c}
+h1,h2{font-family:BVP;line-height:1.14;letter-spacing:-.04em;margin:.2em 0 .45em}h1{font-size:clamp(29px,3.1vw,46px)}h2{font-size:21px;margin:23px 0 13px}
+button,select,input{font:inherit;color:inherit}select,button,input[type=search]{border:1px solid #bec9c4;border-radius:10px;background:#fffefa;padding:10px 12px;cursor:pointer;font-weight:bold}select{width:100%;margin-top:5px}
+button:hover{background:#e1ede6}button.strong,button.on{background:#0c6357;color:white;border-color:#0c6357}
+label{font-size:13px;font-weight:bold;color:#415569}label select{font-size:15px;color:#15273e}.form{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.note{display:grid;grid-template-columns:94px 1fr;gap:6px;font-size:14px;margin:18px 0 11px;padding:15px 0;border-block:1px solid #15273e21}
+.note b{color:#096755}.note span{min-height:20px}
+#ids{font:600 13px monospace;background:#e6e9de;padding:10px 12px;display:block;border-radius:8px;overflow-wrap:anywhere}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row input{flex:1;min-width:130px}
+#list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-top:15px}
+.tile{padding:0;overflow:hidden;text-align:left;display:flex;flex-direction:column;position:relative;background:white;border:2px solid transparent;min-height:110px;}
+.tile.selected{border:2px solid #00785e;box-shadow:0 0 0 2px #75e3b7}
+.tile canvas{width:100%;aspect-ratio:1/1;display:block;background:#dcece8}.tile div{padding:8px 7px;font-size:13px}.tile small{display:block;color:#587082;font:12px monospace;margin-top:2px}
+#tag{font:900 12px BVP;color:#067160;margin:2px 0 12px;letter-spacing:.085em}
+#status{font-size:13px;color:#4f635f;margin-top:12px}.controls button{font-size:13px;white-space:nowrap}
+#more{margin:14px auto;display:block}#more[hidden]{display:none}button:disabled{opacity:.6}
+@media(max-width:850px){main{grid-template-columns:40% 1fr;gap:20px}#list{grid-template-columns:repeat(3,1fr)}.form{grid-template-columns:1fr}.controls{flex-wrap:wrap}}
+@media(max-width:630px){main{display:block;max-width:490px}aside{position:static;width:min(82vw,300px);margin:auto}header span{font-size:12px;text-align:right}.brand{font-size:16px}#list{grid-template-columns:repeat(2,1fr)}}
+</style>
+<header><div class=brand><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#123148"/><g transform="rotate(34 24 24)"><path d="M11 11H37L30 29H18Z" fill="#fff8e5"/><path d="M20 11L23 29M28 11L26 29" stroke="#123148" stroke-width="2"/><path d="M17 31H31Q30 43 24 42Q17 41 17 31Z" fill="#f9bc43"/></g></svg>Jerry Badminton</div><span id=total>Đang mở kho…</span></header>
+<main><aside><canvas id=stage width=720 height=1280 aria-label="Cảnh phối thử"></canvas>
+<div class=controls><button id=play class=strong>Dừng</button><input type=range min=0 max=240 value=60 id=time aria-label="Thời gian"><button id=save>Lưu PNG</button></div>
+<code id=ids></code><div id=status></div></aside>
+<section><div id=tag>JERRY  /  PHÒNG DỰNG</div><h1>Thử cảnh diễn</h1>
+<div class=form>
+<label>Bối cảnh<select id=place></select></label><label>Vai chính<select id=hero></select></label>
+<label>Bạn diễn<select id=other></select></label><label>Động tác<select id=move></select></label>
+<label>Cỡ cảnh<select id=angle><option value=base>Toàn cảnh</option><option value=push>Tiến nhẹ</option><option value=close>Cận vai chính</option><option value=bg>Chỉ xem bối cảnh</option></select></label>
+<label>Lớp gần<select id=front><option value=yes>Hiện tiền cảnh</option><option value=no>Ẩn tiền cảnh</option></select></label>
+</div>
+<div class=note><b>Góc máy</b><span id=shot></span><b>Diễn xuất</b><span id=acting></span><b>Giọng thử</b><span id=voice></span><b>Kiểm hình</b><span id=qc></span></div>
+<div id=audioBox class=row><button id=listen class=strong>Nghe vai chính</button><span id=spoken></span></div>
+<h2>Thư viện</h2>
+<div class=row><button id=sets class=on>Bối cảnh</button><button id=roles>Nhân vật</button><input id=search type=search placeholder="Tìm tên hoặc mã" aria-label="Tìm theo tên hoặc mã"></div>
+<select id=group aria-label="Nhóm"><option value="">Tất cả các nhóm</option></select>
+<div id=list></div><button id=more>Xem thêm</button>
+</section></main>
+<dialog id=preview style="border:0;border-radius:16px;background:#fffdf4;color:#132941;padding:18px;max-width:96vw">
+<img id=still alt="Khung hình PNG" style="display:block;max-height:65vh;max-width:82vw;margin:auto;border-radius:9px">
+<p>Nhấn giữ hoặc bấm chuột phải lên ảnh để lưu.</p>
+<div class=row><a id=export style="color:#0c6357;font-weight:bold">Tải PNG</a><button id=close>Đóng</button></div>
+</dialog>
+<script type=application/json id=samples>@samples@</script>
+<script type=importmap>@modules@</script>
+<script type=module>
+import {createNetHai} from 'jb/net-hai/index.js';
+import {players,cast} from 'jb/studio/cast.js';
+import {scenery,places,locations,foreground} from 'jb/studio/sets.js';
+import {act,block} from 'jb/studio/acting.js';
+import {strokes,rally} from 'jb/studio/badminton.js';
+const $=k=>document.getElementById(k), c=$('stage'),g=c.getContext('2d'),nh=await createNetHai(g,{court:'data:image/png;base64,@court@'});
+const options=(id,map)=>{for(const [v,name] of Object.entries(map))$(id).add(new Option(name,v))};
+const actors=Object.fromEntries(Object.entries(cast).map(([k,v])=>[k,v[0]+(players[k]?' · '+players[k].job:'')]));
+options('place',places);options('hero',actors);options('other',{'':'Một mình',...actors});
+const moves={auto:'Theo vai',boast:'Khoe thành tích',shock:'Giật mình',call:'Gọi xa',stop:'Ra lệnh',plead:'Van xin',doubt:'Nghi ngờ',check:'Kiểm tra',aim:'Ngắm',cheer:'Ăn mừng',rush:'Vội vã',offer:'Giới thiệu',calm:'Trấn an'};
+options('move',moves);
+options('move',Object.fromEntries(Object.entries(strokes).map(([id,v])=>[id,'Vợt · '+v.name])));
+const groups=['Bộ gốc',...new Set(Object.values(locations).map(x=>x.group))];
+groups.forEach(s=>$('group').add(new Option(s,s)));
+$('hero').value='trongtai';$('other').value='jerry';$('place').value='refbox';
+const old={jerry:'Hải Đăng',ban:'Quốc Tuấn',nu:'Trúc Ly',sep:'Ngọc Huyền',giamdoc:'Thanh Bình',hlv:'Minh Đức',le:'Ngọc Linh',bao:'Đức Trí',mai:'Đoan Trang',khoa:'Phạm Tuyên',binh:'Xuân Vĩnh',thao:'Mỹ Duyên',loc:'Thiền Tâm Đức'};
+$('total').textContent=Object.keys(places).length+' bối cảnh  /  '+Object.keys(cast).length+' nhân vật';
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,t=.60,last=performance.now(),tab='sets',limit=12;
+const val=k=>$(k).value;
+const samples=JSON.parse($('samples').textContent),sound=new Audio();
+let speaking='',resume=false;
+function stopVoice(){
+ if(!speaking)return;
+ sound.pause();speaking='';playing=resume;$('listen').textContent='Nghe vai chính';$('play').textContent=playing?'Dừng':'Phát';draw()
+}
+sound.onended=stopVoice;
+$('listen').onclick=async()=>{
+ if(speaking){stopVoice();return}
+ const key=val('hero'),sample=samples[key];if(!sample)return;
+ if(val('angle')==='bg')$('angle').value='base';
+ speaking=key;resume=playing;playing=true;t=0;last=performance.now();
+ sound.src='data:audio/mpeg;base64,'+sample.mp3;
+ $('listen').textContent='Dừng giọng';$('play').textContent='Dừng';
+ try{await sound.play()}catch{stopVoice();$('status').textContent='Trình duyệt chưa phát được mẫu này.'}
+};
+function draw(){
+ const place=val('place'),hero=val('hero'),angle=val('angle');
+ if(angle==='bg')nh.stage(R=>{scenery(g,R,place,t);if(val('front')==='yes')foreground(g,R,place,t)},{bg:()=>{}});
+ else (strokes[val('move')]?rally:block)(nh,g,place,hero,t,{partner:val('other')||null,action:val('move')==='auto'?undefined:val('move'),zoom:angle==='push',close:angle==='close',front:val('front')==='yes',talking:speaking||null,open:speaking?(samples[speaking].mouth[Math.floor(sound.currentTime*30)]||0):0});
+ $('time').value=Math.round(t*100)
+}
+function sync(){
+ const hero=val('hero'),place=val('place'),v=players[hero],loc=locations[place];
+ if(hero===val('other'))$('other').value=hero==='jerry'?'ban':'jerry';
+ for(let o of $('other').options)o.disabled=o.value===hero;
+ $('shot').textContent=loc?.shot||'Mở toàn cảnh rồi cắt sang người phản ứng.';
+ $('qc').textContent=loc?.check||'Giữ hướng nhìn và vị trí chân qua từng khung.';
+ $('acting').textContent=v?.note||'Mắt chuyển trước đầu, người nghe phản ứng sau ba khung.';
+ $('voice').textContent=(v?.voice||old[hero])+' · Giọng gợi ý cho '+cast[hero][0]+'.';
+ $('ids').textContent=place+'  /  '+hero+(val('other')?' + '+val('other'):'')+'  /  '+(val('move')==='auto'?v?.pose||'offer':val('move'));
+ $('play').textContent=playing?'Dừng':'Phát';
+ $('status').textContent='Dùng mã trên để ghép cảnh và chọn người khi dựng tập mới.';
+ $('other').disabled=!!strokes[val('move')]||val('angle')==='bg';
+ if(strokes[val('move')]){$('ids').textContent=place+'  /  '+hero+'  /  '+val('move');$('status').textContent='Cú đánh đơn · Điểm chạm ở giây 0,80. Chọn sân trống để nhìn rõ đường cầu.'}
+ $('audioBox').style.display=samples[hero]?'flex':'none';
+ $('spoken').textContent=samples[hero]?'“'+samples[hero].text+'”':'';
+ document.querySelectorAll('.tile').forEach(b=>b.classList.toggle('selected',b.dataset.key===val(tab==='sets'?'place':'hero')));
+ draw();
+}
+function anim(now){if(playing&&now-last>=1000/30){t=(t+Math.min(.10,(now-last)/1000))%2.4;draw();last=now}requestAnimationFrame(anim)}
+const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+function library(){
+ const list=$('list');list.replaceChildren();const isSet=tab==='sets',rows=Object.entries(isSet?places:actors);
+ const filtered=rows.filter(([key,name])=>{const row=(isSet?locations:players)[key],group=row?.group||'Bộ gốc';
+ return (!val('group')||group===val('group'))&&clean([name,key,group,row?.voice||''].join(' ')).includes(clean(val('search')))});
+ $('more').hidden=filtered.length<=limit;
+ if(!filtered.length)list.textContent='Không có kết quả.';
+ for(const [key,name] of filtered.slice(0,limit)){
+ const b=document.createElement('button');b.className='tile';b.dataset.key=key;
+ const cf=document.createElement('canvas');cf.width=300;cf.height=300;const a=cf.getContext('2d');
+ nh.stage(R=>{
+ if(isSet)scenery(g,R,key,.62);else{g.fillStyle='#ffdfb0';g.fillRect(0,0,720,1280);R.actor(key,360,1170,1.47,act(key,.64),.64)}
+ },{bg:()=>{},vignette:false});
+ a.drawImage(c,0,isSet?204:94,720,720,0,0,300,300);
+ const txt=document.createElement('div');txt.textContent=name;const code=document.createElement('small');code.textContent=key;txt.append(code);b.append(cf,txt);
+ b.onclick=()=>{stopVoice();$(isSet?'place':'hero').value=key;if(!isSet){$('move').value='auto';if(val('angle')==='bg')$('angle').value='base'}t=.63;sync()};
+ list.append(b)
+ }
+ sync()
+}
+for(let k of ['place','hero','other','move','angle','front'])$(k).onchange=()=>{stopVoice();t=strokes[val('move')]?.8:.57;sync()};
+for(let k of ['sets','roles'])$(k).onclick=()=>{tab=k;limit=12;$('search').value='';$('sets').classList.toggle('on',tab==='sets');$('roles').classList.toggle('on',tab==='roles');library()};
+for(let k of ['search','group'])$(k).oninput=()=>{limit=12;library()};
+$('play').onclick=()=>{if(speaking){stopVoice();playing=false}else playing=!playing;last=performance.now();sync()};
+$('time').oninput=()=>{let target=Number(val('time'))/100;stopVoice();t=target;playing=false;sync()};
+$('more').onclick=()=>{limit+=16;library()};
+$('save').onclick=()=>{draw();const name=val('place')+'-'+val('hero')+'.png';c.toBlob(blob=>{
+ if(!blob){$('status').textContent='Không xuất được ảnh.';return}
+ const link=$('export'),src=URL.createObjectURL(blob);link.download=name;link.href=src;
+ $('still').src=src;$('preview').showModal();
+},'image/png')};
+$('close').onclick=()=>$('preview').close();
+$('preview').onclose=()=>{URL.revokeObjectURL($('still').src);$('still').removeAttribute('src')};
+library();requestAnimationFrame(anim);
+</script></html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Jerry Nét Hài"
+  short_description: "Hoạt hình 2D theo mẫu Jerry đã duyệt cho What If"
+  default_prompt: "Dùng $jerry-net-hai cùng $jerry-whatif để dựng cảnh mới với tạo hình, chuyển động và góc máy của demo đã duyệt."

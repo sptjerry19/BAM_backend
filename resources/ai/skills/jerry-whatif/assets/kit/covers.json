@@ -1,0 +1,5 @@
+{
+  "pick":"A",
+  "A":{"copy":["",""],"who":"jerry","face":"shock","night":1,"count":1},
+  "B":{"copy":["",""],"who":"ban","face":"worry","night":0,"count":3}
+}
