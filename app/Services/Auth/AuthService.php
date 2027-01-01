@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Tymon\JWTAuth\Exceptions\JWTException;
 
 class AuthService
 {
@@ -123,17 +124,40 @@ class AuthService
     {
         // Friends in the badminton game see the member leave at once. A failure there must not stop a sign-out.
         rescue(fn () => app(Presence::class)->leave((int) auth()->id()));
-        auth()->logout();
+        // Forever: the grace period for renewals must not keep a signed-out token alive.
+        auth()->logout(true);
     }
 
     /**
-     * @return array{access_token: string, token_type: string, expires_in: int, user: array}
+     * Renew a session. Also accepts an expired token inside jwt.refresh_ttl, so closing the tab or
+     * putting the computer to sleep does not sign the member out.
+     *
+     * @return array{access_token: string, token_type: string, expires_in: int, user: array}|null null when the session has ended
      */
-    public function refresh(): array
+    public function refresh(#[\SensitiveParameter] ?string $bearer): ?array
     {
-        /** @var User $user */
-        $user = auth()->user();
-        $token = auth()->refresh();
+        if (! $bearer) {
+            return null;
+        }
+
+        $guard = auth('api');
+        try {
+            $token = $guard->setToken($bearer)->refresh();
+            /** @var User|null $user */
+            $user = $guard->setToken($token)->user();
+            $version = $guard->payload()->get('auth_version', 0);
+        } catch (JWTException) {
+            return null;
+        } finally {
+            // The library leaves this on, and it lets expired tokens through.
+            $guard->manager()->setRefreshFlow(false);
+        }
+
+        // The same rules as EnsureCurrentJwtSession.
+        if (! $user || ! is_int($version) || $version !== (int) $user->auth_version
+            || ($user->member && $user->member->status !== 'active')) {
+            return null;
+        }
 
         return $this->tokenPayload($token, $user);
     }

@@ -9,6 +9,7 @@ use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Http\Requests\Auth\UpdateProfileRequest;
 use App\Services\Auth\AuthService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class AuthController extends Controller
 {
@@ -58,9 +59,11 @@ class AuthController extends Controller
         return $this->success(null, __('auth.logout_success'));
     }
 
-    public function refresh(): JsonResponse
+    public function refresh(Request $request): JsonResponse
     {
-        return $this->success($this->auth->refresh());
+        $payload = $this->auth->refresh($request->bearerToken());
+
+        return $payload ? $this->success($payload) : $this->error(__('auth.unauthorized'), 401);
     }
 
     public function forgotPassword(ForgotPasswordRequest $request): JsonResponse
