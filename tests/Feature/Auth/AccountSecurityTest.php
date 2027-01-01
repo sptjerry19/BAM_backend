@@ -317,8 +317,51 @@ class AccountSecurityTest extends TestCase
         $token = $this->token($this->owner);
         $this->travel(auth('api')->factory()->getTTL() + 1)->minutes();
         $this->withToken($token)->getJson('/api/me')->assertUnauthorized();
-        $this->postJson('/api/refresh')->assertUnauthorized();
         $this->postJson('/api/orders', [])->assertUnauthorized();
+    }
+
+    public function test_expired_session_is_renewed_until_the_refresh_window_ends(): void
+    {
+        $token = $this->token($this->owner);
+        $this->travel(auth('api')->factory()->getTTL() + 1)->minutes();
+        $fresh = $this->withToken($token)->postJson('/api/refresh')->assertOk()
+            ->assertJsonPath('data.user.id', $this->owner->id)->json('data.access_token');
+        $this->withToken($fresh)->getJson('/api/me')->assertOk()->assertJsonPath('data.id', $this->owner->id);
+        // Renewing one session must not make expired tokens work anywhere else.
+        $this->withToken($token)->getJson('/api/me')->assertUnauthorized();
+
+        $this->travel(config('jwt.refresh_ttl') + 1)->minutes();
+        $this->withToken($fresh)->postJson('/api/refresh')->assertUnauthorized();
+    }
+
+    public function test_expired_session_is_not_renewed_after_a_password_change_or_for_a_hidden_member(): void
+    {
+        $revoked = $this->token($this->owner);
+        $hidden = $this->token($this->other);
+        $this->owner->auth_version++;
+        $this->owner->save();
+        $this->other->member->update(['status' => 'inactive']);
+        $this->travel(auth('api')->factory()->getTTL() + 1)->minutes();
+        foreach ([$revoked, $hidden] as $token) {
+            $this->withToken($token)->postJson('/api/refresh')->assertUnauthorized()->assertJsonMissingPath('data.access_token');
+        }
+    }
+
+    public function test_renewal_can_be_repeated_briefly_when_its_answer_was_lost(): void
+    {
+        $token = $this->token($this->owner);
+        $this->withToken($token)->postJson('/api/refresh')->assertOk();
+        $this->withToken($token)->postJson('/api/refresh')->assertOk();
+        $this->travel(config('jwt.blacklist_grace_period') + 1)->seconds();
+        $this->withToken($token)->postJson('/api/refresh')->assertUnauthorized();
+    }
+
+    public function test_signing_out_ends_the_session_at_once(): void
+    {
+        $token = $this->token($this->owner);
+        $this->withToken($token)->postJson('/api/logout')->assertOk();
+        $this->withToken($token)->getJson('/api/me')->assertUnauthorized();
+        $this->withToken($token)->postJson('/api/refresh')->assertUnauthorized();
     }
 
     private function orderBody(): array

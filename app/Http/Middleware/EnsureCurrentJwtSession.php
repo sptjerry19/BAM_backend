@@ -14,10 +14,11 @@ class EnsureCurrentJwtSession
     public function handle(Request $request, Closure $next)
     {
         // Recovery/login must remain usable when a browser carries an old token.
+        // Renewal accepts an expired token and runs the same checks itself.
         $guard = auth('api');
         $guard->setRequest($request)->forgetUser();
         app('tymon.jwt')->unsetToken();
-        if ($request->routeIs('auth.login', 'auth.register', 'auth.forgot', 'auth.reset') || ! $request->bearerToken()) {
+        if ($request->routeIs('auth.login', 'auth.register', 'auth.forgot', 'auth.reset', 'auth.refresh') || ! $request->bearerToken()) {
             return $next($request);
         }
 
